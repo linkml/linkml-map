@@ -39,6 +39,7 @@
           {title: "Writing Specifications", url: "#_top", children: [
               {title: "Typing Output to the Target Schema", url: "#typing-output-to-the-target-schema" },
               {title: "Joining Tables", url: "#joining-tables" },
+              {title: "Filtering Rows", url: "#filtering-rows" },
               {title: "Working with Auto-Generated Schemas", url: "#working-with-auto-generated-schemas" },
               {title: "Identifiers", url: "#identifiers" },
           ]},
@@ -185,6 +186,33 @@ on the column the two tables share.</p>
 <span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;V3&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;weight&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">65</span><span class="p">}</span>
 </code></pre></div>
 <p>A row with no match in the joined table, like <code>V3</code>, gets no values from it.</p>
+<h2 id="filtering-rows">Filtering Rows</h2>
+<p>A class derivation maps every row of its table. When it applies to only some rows — one
+exam of a table that holds several, say — give it <code>filter_rows</code>, an expression that must be
+true for the row to produce a record:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">class_derivations</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">Visit</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">populated_from</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">exams</span>
+<span class="w">    </span><span class="nt">filter_rows</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;{exam}</span><span class="nv"> </span><span class="s">==</span><span class="nv"> </span><span class="s">1&quot;</span>
+<span class="w">    </span><span class="nt">slot_derivations</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">id</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;{pid}</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">&#39;:exam1&#39;&quot;</span>
+<span class="w">      </span><span class="nt">label</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EXAM 1</span>
+</code></pre></div>
+<p>A row that fails the filter yields nothing. Without it, every other row would
+still yield a <code>Visit</code> labelled <code>EXAM 1</code>, and an <code>expr</code> like
+<code>case(({exam} == 1, ...), (True, None))</code> only leaves those records without an id.</p>
+<p>An empty cell is None in the filter, the same as in any expression. An ordering comparison
+on it (<code>{exam} &gt;= 1</code>) comes out None and rejects the row, but <code>==</code> and <code>!=</code> compare it like
+any other value, so <code>{exam} != 2</code> keeps rows where <code>exam</code> is empty. To drop them, guard for
+None: <code>{exam} is not None and {exam} != 2</code>.</p>
+<p>If a filter keeps none of the rows it saw, <code>map-data</code> logs a warning when the run ends. That
+can be right, as on a file holding a subset of a study, so it never fails the run, even
+under <code>--strict</code>.</p>
+<p>A filter can read joined tables like any expression (<code>{people.cohort} == "original"</code>).
+On a nested class derivation it decides whether the row contributes that object: a
+rejected row adds nothing to a multivalued slot and leaves a single-valued one empty.</p>
 <h2 id="working-with-auto-generated-schemas">Working with Auto-Generated Schemas</h2>
 <p>When working with schemas auto-generated from tabular data (e.g., via <a href="https://github.com/linkml/schema-automator">schema-automator</a>),
 foreign key relationships may not be defined. The <code>source_schema_patches</code> feature allows you to augment the source schema

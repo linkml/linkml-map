@@ -39,6 +39,7 @@
           {title: "Transformer Package", url: "#_top", children: [
               {title: "Transformer (Base Class)", url: "#transformer-base-class" },
               {title: "derived_specification", url: "#linkml_map.transformer.transformer.Transformer.derived_specification" },
+              {title: "filter_counts", url: "#linkml_map.transformer.transformer.Transformer.filter_counts" },
               {title: "source_schemaview", url: "#linkml_map.transformer.transformer.Transformer.source_schemaview" },
               {title: "spec_messages", url: "#linkml_map.transformer.transformer.Transformer.spec_messages" },
               {title: "specification", url: "#linkml_map.transformer.transformer.Transformer.specification" },
@@ -821,7 +822,17 @@ subclass this.</p>
 <span class="normal">779</span>
 <span class="normal">780</span>
 <span class="normal">781</span>
-<span class="normal">782</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="normal">782</span>
+<span class="normal">783</span>
+<span class="normal">784</span>
+<span class="normal">785</span>
+<span class="normal">786</span>
+<span class="normal">787</span>
+<span class="normal">788</span>
+<span class="normal">789</span>
+<span class="normal">790</span>
+<span class="normal">791</span>
+<span class="normal">792</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Transformer</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Base class for all transformers.</span>
@@ -907,6 +918,9 @@ subclass this.</p>
 
     <span class="n">_warned_unresolved_enum_values</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">set</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;``(enum, value)`` pairs already warned about in non-strict mode, so each logs once.&quot;&quot;&quot;</span>
+
+    <span class="n">filter_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;``[seen, kept]`` source rows per ``(class derivation, filter_rows)``, to warn about a filter that keeps none.&quot;&quot;&quot;</span>
 
     <span class="n">spec_messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Scan messages captured at spec-load time.</span>
@@ -1190,7 +1204,8 @@ subclass this.</p>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Add an explicit ``AliasedClass`` join for *table* on *class_deriv*.</span>
 
-<span class="sd">        No-op when the join is already declared/synthesized. When no join key can</span>
+<span class="sd">        No-op when the join is already declared or synthesized, on *class_deriv* or</span>
+<span class="sd">        on one of its ``is_a``/``mixins`` ancestors. When no join key can</span>
 <span class="sd">        be inferred, behavior depends on *required*:</span>
 
 <span class="sd">        - ``required=True`` (an expression ``{table.col}`` reference): fail loud.</span>
@@ -1204,6 +1219,9 @@ subclass this.</p>
 <span class="sd">        :raises ValueError: if *required* and *table* cannot be keyed.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">joins</span> <span class="ow">and</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">joins</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="c1"># A join an is_a/mixins ancestor declares is merged in at transform time.</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">joins</span> <span class="ow">and</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">a</span><span class="o">.</span><span class="n">joins</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_class_derivation_ancestors</span><span class="p">(</span><span class="n">class_deriv</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
             <span class="k">return</span>
         <span class="n">join_key</span> <span class="o">=</span> <span class="n">infer_join_key</span><span class="p">(</span><span class="n">sv</span><span class="p">,</span> <span class="n">parent_source</span><span class="p">,</span> <span class="n">table</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">join_key</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1334,18 +1352,21 @@ subclass this.</p>
             <span class="n">ancestors</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_class_derivation_ancestors</span><span class="p">(</span><span class="n">parent_cd</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">ancestors</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_get_enum_derivation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_enum_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EnumDerivation</span><span class="p">:</span>
-        <span class="n">spec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">derived_specification</span>
-        <span class="n">matching_tgt_enum_derivs</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_enum_derivations_from</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_enum_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EnumDerivation</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the enum derivations that read values of *source_enum_name*.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span>
             <span class="n">deriv</span>
-            <span class="k">for</span> <span class="n">deriv</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">enum_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">deriv</span><span class="o">.</span><span class="n">populated_from</span> <span class="o">==</span> <span class="n">target_enum_name</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="n">deriv</span><span class="o">.</span><span class="n">populated_from</span> <span class="ow">and</span> <span class="n">target_enum_name</span> <span class="o">==</span> <span class="n">deriv</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">deriv</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">derived_specification</span><span class="o">.</span><span class="n">enum_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">deriv</span><span class="o">.</span><span class="n">populated_from</span> <span class="o">==</span> <span class="n">source_enum_name</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="n">deriv</span><span class="o">.</span><span class="n">populated_from</span> <span class="ow">and</span> <span class="n">deriv</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">source_enum_name</span><span class="p">)</span>
         <span class="p">]</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Target enum derivations=</span><span class="si">{</span><span class="n">matching_tgt_enum_derivs</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">matching_tgt_enum_derivs</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Could not find what to derive from a source </span><span class="si">{</span><span class="n">target_enum_name</span><span class="si">}</span><span class="s2">&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_enum_derivation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_enum_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EnumDerivation</span><span class="p">:</span>
+        <span class="n">matching</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_enum_derivations_from</span><span class="p">(</span><span class="n">source_enum_name</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Enum derivations from </span><span class="si">{</span><span class="n">source_enum_name</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">matching</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">matching</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Could not find what to derive from a source </span><span class="si">{</span><span class="n">source_enum_name</span><span class="si">}</span><span class="s2">&quot;</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">matching_tgt_enum_derivs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">matching</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_is_coerce_to_multivalued</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">slot_derivation</span><span class="p">:</span> <span class="n">SlotDerivation</span><span class="p">,</span> <span class="n">class_derivation</span><span class="p">:</span> <span class="n">ClassDerivation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="n">cast_as</span> <span class="o">=</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">cast_collection_as</span>
@@ -1522,6 +1543,29 @@ patches, then calls <code>induce_missing_values</code> to fill in <code>populate
 The result is cached for subsequent access.</p>
 <p>This is the second phase of normalization — see the class docstring for
 the full two-phase pipeline.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="linkml_map.transformer.transformer.Transformer.filter_counts" class="doc doc-heading">
+            <code class=" language-python"><span class="n">filter_counts</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>[seen, kept]</code> source rows per <code>(class derivation, filter_rows)</code>, to warn about a filter that keeps none.</p>
 
     </div>
 
@@ -1711,10 +1755,7 @@ the schema later, assign a <code>SchemaView</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span>
-<span class="normal">219</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">219</span>
 <span class="normal">220</span>
 <span class="normal">221</span>
 <span class="normal">222</span>
@@ -1724,7 +1765,10 @@ the schema later, assign a <code>SchemaView</code>.</p>
 <span class="normal">226</span>
 <span class="normal">227</span>
 <span class="normal">228</span>
-<span class="normal">229</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Load a specification given as a path or dict, and schemas given as paths or definitions.&quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">load_transformer_specification</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="p">)</span>
@@ -1763,17 +1807,17 @@ the schema later, assign a <code>SchemaView</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">295</span>
 <span class="normal">296</span>
 <span class="normal">297</span>
 <span class="normal">298</span>
 <span class="normal">299</span>
 <span class="normal">300</span>
 <span class="normal">301</span>
-<span class="normal">302</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create_transformer_specification</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create_transformer_specification</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Create specification from a dict.</span>
 
@@ -1807,15 +1851,15 @@ the schema later, assign a <code>SchemaView</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">257</span>
 <span class="normal">258</span>
 <span class="normal">259</span>
 <span class="normal">260</span>
 <span class="normal">261</span>
-<span class="normal">262</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_source_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_source_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Set source_schemaview from a schema path.</span>
 
@@ -1848,17 +1892,17 @@ the schema later, assign a <code>SchemaView</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">264</span>
-<span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">267</span>
 <span class="normal">268</span>
 <span class="normal">269</span>
 <span class="normal">270</span>
 <span class="normal">271</span>
 <span class="normal">272</span>
 <span class="normal">273</span>
-<span class="normal">274</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_transformer_specification</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_transformer_specification</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Set specification from a schema path.</span>
 
@@ -1896,10 +1940,7 @@ set as <code>self.specification</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">276</span>
-<span class="normal">277</span>
-<span class="normal">278</span>
-<span class="normal">279</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">279</span>
 <span class="normal">280</span>
 <span class="normal">281</span>
 <span class="normal">282</span>
@@ -1910,7 +1951,10 @@ set as <code>self.specification</code>.</p>
 <span class="normal">287</span>
 <span class="normal">288</span>
 <span class="normal">289</span>
-<span class="normal">290</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_transformer_specifications</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paths</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_transformer_specifications</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paths</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Load and merge multiple transformation spec files into a single specification.</span>
 
 <span class="sd">    Accepts file paths and/or directories.  Directories are recursively</span>
@@ -1951,10 +1995,7 @@ set as <code>self.specification</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">244</span>
 <span class="normal">245</span>
 <span class="normal">246</span>
 <span class="normal">247</span>
@@ -1962,7 +2003,10 @@ set as <code>self.specification</code>.</p>
 <span class="normal">249</span>
 <span class="normal">250</span>
 <span class="normal">251</span>
-<span class="normal">252</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">map_database</span><span class="p">(</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">map_database</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">source_database</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">target_database</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OBJECT_TYPE</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
@@ -1999,15 +2043,15 @@ set as <code>self.specification</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">234</span>
 <span class="normal">235</span>
 <span class="normal">236</span>
 <span class="normal">237</span>
 <span class="normal">238</span>
-<span class="normal">239</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">map_object</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">:</span> <span class="n">OBJECT_TYPE</span><span class="p">,</span> <span class="n">source_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OBJECT_TYPE</span><span class="p">:</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">map_object</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">:</span> <span class="n">OBJECT_TYPE</span><span class="p">,</span> <span class="n">source_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OBJECT_TYPE</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Transform source object into an instance of the target class.</span>
 
@@ -3134,7 +3178,48 @@ set as <code>self.specification</code>.</p>
 <span class="normal">1360</span>
 <span class="normal">1361</span>
 <span class="normal">1362</span>
-<span class="normal">1363</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="normal">1363</span>
+<span class="normal">1364</span>
+<span class="normal">1365</span>
+<span class="normal">1366</span>
+<span class="normal">1367</span>
+<span class="normal">1368</span>
+<span class="normal">1369</span>
+<span class="normal">1370</span>
+<span class="normal">1371</span>
+<span class="normal">1372</span>
+<span class="normal">1373</span>
+<span class="normal">1374</span>
+<span class="normal">1375</span>
+<span class="normal">1376</span>
+<span class="normal">1377</span>
+<span class="normal">1378</span>
+<span class="normal">1379</span>
+<span class="normal">1380</span>
+<span class="normal">1381</span>
+<span class="normal">1382</span>
+<span class="normal">1383</span>
+<span class="normal">1384</span>
+<span class="normal">1385</span>
+<span class="normal">1386</span>
+<span class="normal">1387</span>
+<span class="normal">1388</span>
+<span class="normal">1389</span>
+<span class="normal">1390</span>
+<span class="normal">1391</span>
+<span class="normal">1392</span>
+<span class="normal">1393</span>
+<span class="normal">1394</span>
+<span class="normal">1395</span>
+<span class="normal">1396</span>
+<span class="normal">1397</span>
+<span class="normal">1398</span>
+<span class="normal">1399</span>
+<span class="normal">1400</span>
+<span class="normal">1401</span>
+<span class="normal">1402</span>
+<span class="normal">1403</span>
+<span class="normal">1404</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ObjectTransformer</span><span class="p">(</span><span class="n">Transformer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    A Transformer that works on in-memory dict objects.</span>
@@ -3266,6 +3351,9 @@ set as <code>self.specification</code>.</p>
                     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compress_uri</span><span class="p">(</span><span class="n">source_obj</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">source_obj</span>
         <span class="k">if</span> <span class="n">source_type</span> <span class="ow">in</span> <span class="n">sv</span><span class="o">.</span><span class="n">all_enums</span><span class="p">():</span>
+            <span class="c1"># With no enum derivation, the value is resolved against the target enum like any string.</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_enum_derivations_from</span><span class="p">(</span><span class="n">source_type</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">source_obj</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">transform_enum</span><span class="p">(</span><span class="n">source_obj</span><span class="p">,</span> <span class="p">[</span><span class="n">source_type</span><span class="p">],</span> <span class="n">source_obj</span><span class="p">)</span>
 
         <span class="n">source_obj_typed</span> <span class="o">=</span> <span class="kc">None</span>
@@ -3280,10 +3368,6 @@ set as <code>self.specification</code>.</p>
             <span class="k">return</span> <span class="n">source_obj</span>
         <span class="n">class_deriv</span> <span class="o">=</span> <span class="n">class_derivation</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_class_derivation</span><span class="p">(</span><span class="n">source_type</span><span class="p">)</span>
 
-        <span class="c1"># Handle class-level pivot operations (UNMELT from EAV to wide format)</span>
-        <span class="k">if</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">perform_pivot_operation</span><span class="p">(</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">,</span> <span class="n">source_obj</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_schemaview</span><span class="p">)</span>
-
         <span class="n">context</span> <span class="o">=</span> <span class="n">DerivationContext</span><span class="p">(</span>
             <span class="n">source_obj</span><span class="o">=</span><span class="n">source_obj</span><span class="p">,</span>
             <span class="n">source_obj_typed</span><span class="o">=</span><span class="n">source_obj_typed</span><span class="p">,</span>
@@ -3294,6 +3378,18 @@ set as <code>self.specification</code>.</p>
         <span class="n">tgt_attrs</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">bindings</span> <span class="o">=</span> <span class="n">Bindings</span><span class="o">.</span><span class="n">from_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
         <span class="n">expr_functions</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">extension_functions</span><span class="p">,</span> <span class="s2">&quot;slot&quot;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">tgt_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)}</span>
+        <span class="k">if</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">filter_rows</span><span class="p">:</span>
+            <span class="n">counts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filter_counts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">filter_rows</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+            <span class="n">counts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="c1"># No slot is derived yet, so the filter doesn&#39;t get slot(): calling it is an error.</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_row_passes_filter</span><span class="p">(</span><span class="n">class_deriv</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">extension_functions</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">counts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="c1"># Handle class-level pivot operations (UNMELT from EAV to wide format)</span>
+        <span class="k">if</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">perform_pivot_operation</span><span class="p">(</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">,</span> <span class="n">source_obj</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_schemaview</span><span class="p">)</span>
+
         <span class="k">for</span> <span class="n">slot_deriv</span> <span class="ow">in</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">slot_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_slot_error_context</span><span class="p">(</span><span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
                 <span class="n">tgt_attrs</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">slot_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">)]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derive_slot</span><span class="p">(</span>
@@ -3304,6 +3400,18 @@ set as <code>self.specification</code>.</p>
             <span class="k">if</span> <span class="n">slot_deriv</span><span class="o">.</span><span class="n">hide</span><span class="p">:</span>
                 <span class="n">tgt_attrs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">slot_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_synthesized_id</span><span class="p">(</span><span class="n">tgt_attrs</span><span class="p">,</span> <span class="n">class_deriv</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_row_passes_filter</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">class_deriv</span><span class="p">:</span> <span class="n">ClassDerivation</span><span class="p">,</span> <span class="n">bindings</span><span class="p">:</span> <span class="n">Bindings</span><span class="p">,</span> <span class="n">functions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Whether the source row satisfies *class_deriv*&#39;s ``filter_rows``.&quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_eval_expr</span><span class="p">(</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">filter_rows</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="n">functions</span><span class="o">=</span><span class="n">functions</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">TransformationError</span><span class="p">:</span>
+            <span class="k">raise</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">TransformationError</span><span class="p">(</span>
+                <span class="n">message</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Error evaluating filter_rows </span><span class="si">{</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">filter_rows</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">class_derivation_name</span><span class="o">=</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_with_synthesized_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">class_deriv</span><span class="p">:</span> <span class="n">ClassDerivation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Prepend a content-hash id when the target identifier is minted rather than derived.</span>
@@ -3828,7 +3936,7 @@ set as <code>self.specification</code>.</p>
         <span class="n">joined_class</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">joins</span><span class="p">[</span><span class="n">table_name</span><span class="p">]</span><span class="o">.</span><span class="n">class_named</span> <span class="ow">or</span> <span class="n">table_name</span>
         <span class="n">source_class_slot</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">joined_class</span> <span class="ow">in</span> <span class="n">context</span><span class="o">.</span><span class="n">sv</span><span class="o">.</span><span class="n">all_classes</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">field_path</span> <span class="ow">in</span> <span class="n">context</span><span class="o">.</span><span class="n">sv</span><span class="o">.</span><span class="n">class_induced_slots</span><span class="p">(</span><span class="n">joined_class</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">field_path</span> <span class="ow">in</span> <span class="n">context</span><span class="o">.</span><span class="n">sv</span><span class="o">.</span><span class="n">class_slots</span><span class="p">(</span><span class="n">joined_class</span><span class="p">):</span>
                 <span class="n">source_class_slot</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">sv</span><span class="o">.</span><span class="n">induced_slot</span><span class="p">(</span><span class="n">field_path</span><span class="p">,</span> <span class="n">joined_class</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">v</span><span class="p">,</span> <span class="n">source_class_slot</span>
 
@@ -3934,6 +4042,9 @@ set as <code>self.specification</code>.</p>
 <span class="sd">        synthesized during normalization), this method resolves the joined row</span>
 <span class="sd">        and merges it with the parent row before passing it to ``map_object``.</span>
 
+<span class="sd">        A nested object whose slots all come out None is omitted. With no objects</span>
+<span class="sd">        left, a single-valued slot is None and a multivalued slot is ``[]``.</span>
+
 <span class="sd">        :param slot_derivation: The slot derivation that declares nested class_derivations.</span>
 <span class="sd">        :param source_obj: The current (parent) source row.</span>
 <span class="sd">        :param target_type: Target class name for cardinality decisions.</span>
@@ -3995,10 +4106,19 @@ set as <code>self.specification</code>.</p>
 
             <span class="n">nested_result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">map_object</span><span class="p">(</span>
                 <span class="n">effective_obj</span><span class="p">,</span>
-                <span class="n">source_type</span><span class="o">=</span><span class="n">cls_derivation</span><span class="o">.</span><span class="n">populated_from</span><span class="p">,</span>
+                <span class="n">source_type</span><span class="o">=</span><span class="n">cls_derivation</span><span class="o">.</span><span class="n">populated_from</span> <span class="ow">or</span> <span class="n">parent_source</span><span class="p">,</span>
                 <span class="n">target_type</span><span class="o">=</span><span class="n">cls_derivation</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
                 <span class="n">class_derivation</span><span class="o">=</span><span class="n">cls_derivation</span><span class="p">,</span>
             <span class="p">)</span>
+            <span class="k">if</span> <span class="n">nested_result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;Row failed the filter for nested </span><span class="si">%r</span><span class="s2">; emitting no object&quot;</span><span class="p">,</span> <span class="n">cls_derivation</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="c1"># An object with every slot None has no content; leave it out as None slot values are.</span>
+            <span class="c1"># A minted id hashes that content rather than adding to it, so it doesn&#39;t count.</span>
+            <span class="n">minted_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_underived_identifier</span><span class="p">(</span><span class="n">cls_derivation</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">nested_result</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">nested_result</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="n">minted_id</span><span class="p">):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;Nested </span><span class="si">%r</span><span class="s2"> derived no values; emitting no object&quot;</span><span class="p">,</span> <span class="n">cls_derivation</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="k">continue</span>
             <span class="n">derived_objs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">nested_result</span><span class="p">)</span>
 
         <span class="c1"># If the slot is multivalued, we assign the whole list</span>
@@ -4035,12 +4155,18 @@ set as <code>self.specification</code>.</p>
                 <span class="k">return</span> <span class="n">v</span>
 
         <span class="k">if</span> <span class="n">source_class_slot</span><span class="o">.</span><span class="n">multivalued</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-                <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">map_object</span><span class="p">(</span><span class="n">v1</span><span class="p">,</span> <span class="n">source_class_slot_range</span><span class="p">,</span> <span class="n">target_range</span><span class="p">)</span> <span class="k">for</span> <span class="n">v1</span> <span class="ow">in</span> <span class="n">v</span><span class="p">]</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-                <span class="k">return</span> <span class="p">{</span><span class="n">k1</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">map_object</span><span class="p">(</span><span class="n">v1</span><span class="p">,</span> <span class="n">source_class_slot_range</span><span class="p">,</span> <span class="n">target_range</span><span class="p">)</span> <span class="k">for</span> <span class="n">k1</span><span class="p">,</span> <span class="n">v1</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">map_object</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">source_class_slot_range</span><span class="p">,</span> <span class="n">target_range</span><span class="p">)]</span>
+            <span class="c1"># A None element stays; one whose class derivation&#39;s filter_rows rejects it is dropped.</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                <span class="k">return</span> <span class="p">{</span>
+                    <span class="n">k1</span><span class="p">:</span> <span class="n">m</span>
+                    <span class="k">for</span> <span class="n">k1</span><span class="p">,</span> <span class="n">v1</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                    <span class="k">if</span> <span class="p">(</span><span class="n">m</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">map_object</span><span class="p">(</span><span class="n">v1</span><span class="p">,</span> <span class="n">source_class_slot_range</span><span class="p">,</span> <span class="n">target_range</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">v1</span> <span class="ow">is</span> <span class="kc">None</span>
+                <span class="p">}</span>
+            <span class="k">return</span> <span class="p">[</span>
+                <span class="n">m</span>
+                <span class="k">for</span> <span class="n">v1</span> <span class="ow">in</span> <span class="p">(</span><span class="n">v</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">v</span><span class="p">])</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">m</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">map_object</span><span class="p">(</span><span class="n">v1</span><span class="p">,</span> <span class="n">source_class_slot_range</span><span class="p">,</span> <span class="n">target_range</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">v1</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">map_object</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">source_class_slot_range</span><span class="p">,</span> <span class="n">target_range</span><span class="p">)</span>
 
@@ -4302,14 +4428,14 @@ precedence; built-in functions are precedence-checked at load time via
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/object_transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">511</span>
-<span class="normal">512</span>
-<span class="normal">513</span>
-<span class="normal">514</span>
-<span class="normal">515</span>
-<span class="normal">516</span>
-<span class="normal">517</span>
-<span class="normal">518</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_identifiers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">534</span>
+<span class="normal">535</span>
+<span class="normal">536</span>
+<span class="normal">537</span>
+<span class="normal">538</span>
+<span class="normal">539</span>
+<span class="normal">540</span>
+<span class="normal">541</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_identifiers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Fail before any output if a class derivation would emit records without their identifier.</span>
 
 <span class="sd">    :raises ValueError: Listing every problem from :meth:`missing_identifiers`.</span>
@@ -4478,7 +4604,18 @@ calls can reference them) but excluded from the returned dict.</p>
 <span class="normal">449</span>
 <span class="normal">450</span>
 <span class="normal">451</span>
-<span class="normal">452</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">map_object</span><span class="p">(</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">map_object</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">source_obj</span><span class="p">:</span> <span class="n">OBJECT_TYPE</span><span class="p">,</span>
     <span class="n">source_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -4515,6 +4652,9 @@ calls can reference them) but excluded from the returned dict.</p>
                 <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compress_uri</span><span class="p">(</span><span class="n">source_obj</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">source_obj</span>
     <span class="k">if</span> <span class="n">source_type</span> <span class="ow">in</span> <span class="n">sv</span><span class="o">.</span><span class="n">all_enums</span><span class="p">():</span>
+        <span class="c1"># With no enum derivation, the value is resolved against the target enum like any string.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_enum_derivations_from</span><span class="p">(</span><span class="n">source_type</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">source_obj</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">transform_enum</span><span class="p">(</span><span class="n">source_obj</span><span class="p">,</span> <span class="p">[</span><span class="n">source_type</span><span class="p">],</span> <span class="n">source_obj</span><span class="p">)</span>
 
     <span class="n">source_obj_typed</span> <span class="o">=</span> <span class="kc">None</span>
@@ -4529,10 +4669,6 @@ calls can reference them) but excluded from the returned dict.</p>
         <span class="k">return</span> <span class="n">source_obj</span>
     <span class="n">class_deriv</span> <span class="o">=</span> <span class="n">class_derivation</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_class_derivation</span><span class="p">(</span><span class="n">source_type</span><span class="p">)</span>
 
-    <span class="c1"># Handle class-level pivot operations (UNMELT from EAV to wide format)</span>
-    <span class="k">if</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">perform_pivot_operation</span><span class="p">(</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">,</span> <span class="n">source_obj</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_schemaview</span><span class="p">)</span>
-
     <span class="n">context</span> <span class="o">=</span> <span class="n">DerivationContext</span><span class="p">(</span>
         <span class="n">source_obj</span><span class="o">=</span><span class="n">source_obj</span><span class="p">,</span>
         <span class="n">source_obj_typed</span><span class="o">=</span><span class="n">source_obj_typed</span><span class="p">,</span>
@@ -4543,6 +4679,18 @@ calls can reference them) but excluded from the returned dict.</p>
     <span class="n">tgt_attrs</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">bindings</span> <span class="o">=</span> <span class="n">Bindings</span><span class="o">.</span><span class="n">from_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
     <span class="n">expr_functions</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">extension_functions</span><span class="p">,</span> <span class="s2">&quot;slot&quot;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">tgt_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">filter_rows</span><span class="p">:</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filter_counts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">filter_rows</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+        <span class="n">counts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="c1"># No slot is derived yet, so the filter doesn&#39;t get slot(): calling it is an error.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_row_passes_filter</span><span class="p">(</span><span class="n">class_deriv</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">extension_functions</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">counts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="c1"># Handle class-level pivot operations (UNMELT from EAV to wide format)</span>
+    <span class="k">if</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">perform_pivot_operation</span><span class="p">(</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">pivot_operation</span><span class="p">,</span> <span class="n">source_obj</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_schemaview</span><span class="p">)</span>
+
     <span class="k">for</span> <span class="n">slot_deriv</span> <span class="ow">in</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">slot_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_slot_error_context</span><span class="p">(</span><span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
             <span class="n">tgt_attrs</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">slot_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">)]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derive_slot</span><span class="p">(</span>
@@ -4578,20 +4726,20 @@ identifier slot must be derived explicitly or minted (<code>mint_ids: true</code
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/object_transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">496</span>
-<span class="normal">497</span>
-<span class="normal">498</span>
-<span class="normal">499</span>
-<span class="normal">500</span>
-<span class="normal">501</span>
-<span class="normal">502</span>
-<span class="normal">503</span>
-<span class="normal">504</span>
-<span class="normal">505</span>
-<span class="normal">506</span>
-<span class="normal">507</span>
-<span class="normal">508</span>
-<span class="normal">509</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">missing_identifiers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">519</span>
+<span class="normal">520</span>
+<span class="normal">521</span>
+<span class="normal">522</span>
+<span class="normal">523</span>
+<span class="normal">524</span>
+<span class="normal">525</span>
+<span class="normal">526</span>
+<span class="normal">527</span>
+<span class="normal">528</span>
+<span class="normal">529</span>
+<span class="normal">530</span>
+<span class="normal">531</span>
+<span class="normal">532</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">missing_identifiers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Describe every class derivation that would emit records without their identifier.</span>
 
 <span class="sd">    Checks the whole specification, nested class derivations included: each target</span>
@@ -4635,55 +4783,55 @@ returns the source value unchanged without trying further enums.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/object_transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1315</span>
-<span class="normal">1316</span>
-<span class="normal">1317</span>
-<span class="normal">1318</span>
-<span class="normal">1319</span>
-<span class="normal">1320</span>
-<span class="normal">1321</span>
-<span class="normal">1322</span>
-<span class="normal">1323</span>
-<span class="normal">1324</span>
-<span class="normal">1325</span>
-<span class="normal">1326</span>
-<span class="normal">1327</span>
-<span class="normal">1328</span>
-<span class="normal">1329</span>
-<span class="normal">1330</span>
-<span class="normal">1331</span>
-<span class="normal">1332</span>
-<span class="normal">1333</span>
-<span class="normal">1334</span>
-<span class="normal">1335</span>
-<span class="normal">1336</span>
-<span class="normal">1337</span>
-<span class="normal">1338</span>
-<span class="normal">1339</span>
-<span class="normal">1340</span>
-<span class="normal">1341</span>
-<span class="normal">1342</span>
-<span class="normal">1343</span>
-<span class="normal">1344</span>
-<span class="normal">1345</span>
-<span class="normal">1346</span>
-<span class="normal">1347</span>
-<span class="normal">1348</span>
-<span class="normal">1349</span>
-<span class="normal">1350</span>
-<span class="normal">1351</span>
-<span class="normal">1352</span>
-<span class="normal">1353</span>
-<span class="normal">1354</span>
-<span class="normal">1355</span>
-<span class="normal">1356</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1356</span>
 <span class="normal">1357</span>
 <span class="normal">1358</span>
 <span class="normal">1359</span>
 <span class="normal">1360</span>
 <span class="normal">1361</span>
 <span class="normal">1362</span>
-<span class="normal">1363</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_enum</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_value</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">enum_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">source_obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">1363</span>
+<span class="normal">1364</span>
+<span class="normal">1365</span>
+<span class="normal">1366</span>
+<span class="normal">1367</span>
+<span class="normal">1368</span>
+<span class="normal">1369</span>
+<span class="normal">1370</span>
+<span class="normal">1371</span>
+<span class="normal">1372</span>
+<span class="normal">1373</span>
+<span class="normal">1374</span>
+<span class="normal">1375</span>
+<span class="normal">1376</span>
+<span class="normal">1377</span>
+<span class="normal">1378</span>
+<span class="normal">1379</span>
+<span class="normal">1380</span>
+<span class="normal">1381</span>
+<span class="normal">1382</span>
+<span class="normal">1383</span>
+<span class="normal">1384</span>
+<span class="normal">1385</span>
+<span class="normal">1386</span>
+<span class="normal">1387</span>
+<span class="normal">1388</span>
+<span class="normal">1389</span>
+<span class="normal">1390</span>
+<span class="normal">1391</span>
+<span class="normal">1392</span>
+<span class="normal">1393</span>
+<span class="normal">1394</span>
+<span class="normal">1395</span>
+<span class="normal">1396</span>
+<span class="normal">1397</span>
+<span class="normal">1398</span>
+<span class="normal">1399</span>
+<span class="normal">1400</span>
+<span class="normal">1401</span>
+<span class="normal">1402</span>
+<span class="normal">1403</span>
+<span class="normal">1404</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_enum</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_value</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">enum_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">source_obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Transform a source enum value through one or more enum derivations.</span>
 
 <span class="sd">    Iterates *enum_names* in order. For each enum derivation, tries</span>
@@ -4760,35 +4908,35 @@ returns the source value unchanged without trying further enums.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/object_transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1285</span>
-<span class="normal">1286</span>
-<span class="normal">1287</span>
-<span class="normal">1288</span>
-<span class="normal">1289</span>
-<span class="normal">1290</span>
-<span class="normal">1291</span>
-<span class="normal">1292</span>
-<span class="normal">1293</span>
-<span class="normal">1294</span>
-<span class="normal">1295</span>
-<span class="normal">1296</span>
-<span class="normal">1297</span>
-<span class="normal">1298</span>
-<span class="normal">1299</span>
-<span class="normal">1300</span>
-<span class="normal">1301</span>
-<span class="normal">1302</span>
-<span class="normal">1303</span>
-<span class="normal">1304</span>
-<span class="normal">1305</span>
-<span class="normal">1306</span>
-<span class="normal">1307</span>
-<span class="normal">1308</span>
-<span class="normal">1309</span>
-<span class="normal">1310</span>
-<span class="normal">1311</span>
-<span class="normal">1312</span>
-<span class="normal">1313</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_object</span><span class="p">(</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1326</span>
+<span class="normal">1327</span>
+<span class="normal">1328</span>
+<span class="normal">1329</span>
+<span class="normal">1330</span>
+<span class="normal">1331</span>
+<span class="normal">1332</span>
+<span class="normal">1333</span>
+<span class="normal">1334</span>
+<span class="normal">1335</span>
+<span class="normal">1336</span>
+<span class="normal">1337</span>
+<span class="normal">1338</span>
+<span class="normal">1339</span>
+<span class="normal">1340</span>
+<span class="normal">1341</span>
+<span class="normal">1342</span>
+<span class="normal">1343</span>
+<span class="normal">1344</span>
+<span class="normal">1345</span>
+<span class="normal">1346</span>
+<span class="normal">1347</span>
+<span class="normal">1348</span>
+<span class="normal">1349</span>
+<span class="normal">1350</span>
+<span class="normal">1351</span>
+<span class="normal">1352</span>
+<span class="normal">1353</span>
+<span class="normal">1354</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_object</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">source_obj</span><span class="p">:</span> <span class="n">YAMLRoot</span> <span class="o">|</span> <span class="n">BaseModel</span><span class="p">,</span>
     <span class="n">target_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">YAMLRoot</span><span class="p">]</span> <span class="o">|</span> <span class="nb">type</span><span class="p">[</span><span class="n">BaseModel</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
