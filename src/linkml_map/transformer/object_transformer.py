@@ -429,10 +429,6 @@ class ObjectTransformer(Transformer):
             return source_obj
         class_deriv = class_derivation or self._get_class_derivation(source_type)
 
-        # Handle class-level pivot operations (UNMELT from EAV to wide format)
-        if class_deriv.pivot_operation:
-            return perform_pivot_operation(class_deriv.pivot_operation, source_obj, self.target_schemaview)
-
         context = DerivationContext(
             source_obj=source_obj,
             source_obj_typed=source_obj_typed,
@@ -443,6 +439,18 @@ class ObjectTransformer(Transformer):
         tgt_attrs = {}
         bindings = Bindings.from_context(self, context)
         expr_functions = {**self.extension_functions, "slot": lambda name: tgt_attrs.get(name)}
+        if class_deriv.filter_rows:
+            counts = self.filter_counts.setdefault((class_deriv.name, class_deriv.filter_rows), [0, 0])
+            counts[0] += 1
+            # No slot is derived yet, so the filter doesn't get slot(): calling it is an error.
+            if not self._row_passes_filter(class_deriv, bindings, self.extension_functions):
+                return None
+            counts[1] += 1
+
+        # Handle class-level pivot operations (UNMELT from EAV to wide format)
+        if class_deriv.pivot_operation:
+            return perform_pivot_operation(class_deriv.pivot_operation, source_obj, self.target_schemaview)
+
         for slot_deriv in class_deriv.slot_derivations.values():
             with self._slot_error_context(slot_deriv, context):
                 tgt_attrs[str(slot_deriv.name)] = self._derive_slot(
@@ -453,6 +461,18 @@ class ObjectTransformer(Transformer):
             if slot_deriv.hide:
                 tgt_attrs.pop(str(slot_deriv.name), None)
         return self._with_synthesized_id(tgt_attrs, class_deriv)
+
+    def _row_passes_filter(self, class_deriv: ClassDerivation, bindings: Bindings, functions: dict[str, Any]) -> bool:
+        """Whether the source row satisfies *class_deriv*'s ``filter_rows``."""
+        try:
+            return bool(self._eval_expr(class_deriv.filter_rows, bindings, functions=functions))
+        except TransformationError:
+            raise
+        except Exception as err:
+            raise TransformationError(
+                message=f"Error evaluating filter_rows {class_deriv.filter_rows!r}: {err}",
+                class_derivation_name=class_deriv.name,
+            ) from err
 
     def _with_synthesized_id(self, record: dict[str, Any], class_deriv: ClassDerivation) -> dict[str, Any]:
         """Prepend a content-hash id when the target identifier is minted rather than derived.
@@ -1151,6 +1171,9 @@ class ObjectTransformer(Transformer):
                 target_type=cls_derivation.name,
                 class_derivation=cls_derivation,
             )
+            if nested_result is None:
+                logger.debug("Row failed the filter for nested %r; emitting no object", cls_derivation.name)
+                continue
             # An object with every slot None has no content; leave it out as None slot values are.
             # A minted id hashes that content rather than adding to it, so it doesn't count.
             minted_id = self._underived_identifier(cls_derivation)
@@ -1193,12 +1216,18 @@ class ObjectTransformer(Transformer):
                 return v
 
         if source_class_slot.multivalued:
-            if isinstance(v, list):
-                return [self.map_object(v1, source_class_slot_range, target_range) for v1 in v]
-            elif isinstance(v, dict):
-                return {k1: self.map_object(v1, source_class_slot_range, target_range) for k1, v1 in v.items()}
-            else:
-                return [self.map_object(v, source_class_slot_range, target_range)]
+            # A None element stays; one whose class derivation's filter_rows rejects it is dropped.
+            if isinstance(v, dict):
+                return {
+                    k1: m
+                    for k1, v1 in v.items()
+                    if (m := self.map_object(v1, source_class_slot_range, target_range)) is not None or v1 is None
+                }
+            return [
+                m
+                for v1 in (v if isinstance(v, list) else [v])
+                if (m := self.map_object(v1, source_class_slot_range, target_range)) is not None or v1 is None
+            ]
         else:
             return self.map_object(v, source_class_slot_range, target_range)
 
