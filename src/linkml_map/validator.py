@@ -1415,7 +1415,7 @@ def _check_enum_literals(
     strict: bool,
     messages: list[ValidationMessage],
 ) -> None:
-    """Check that a slot's ``value`` and ``value_mappings`` targets name values of its target enum.
+    """Check that a slot's ``value``, fills and ``value_mappings`` targets name values of its target enum.
 
     These literals are known before any data is read, so a spelling the runtime
     can't resolve to a permissible value (#360) is reported here instead of in
@@ -1434,7 +1434,9 @@ def _check_enum_literals(
     index = enum_index(target_sv, slot_range)
     if index is None:
         return
-    literals = [("value", sd["value"])] if sd.get("value") is not None else []
+    literals = [
+        (field, sd[field]) for field in ("value", "value_if_missing", "value_if_unmapped") if sd.get(field) is not None
+    ]
     literals += [
         (f"value_mappings[{vm['key']}]", vm["value"])
         for vm in sd.get("value_mappings", {}).values()
