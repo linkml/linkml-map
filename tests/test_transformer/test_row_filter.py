@@ -131,10 +131,14 @@ def test_map_object_returns_none_for_rejected_row():
     assert tr.map_object({"pid": "P1", "exam": 1}, source_type="exams") == {"id": "P1:exam1", "label": "EXAM 1"}
 
 
-def test_filter_error_reaches_on_error(data_dir):
-    """A filter that fails to evaluate is a row error, reported like a slot error."""
+@pytest.mark.parametrize("filter_rows", ["no_such_function({exam})", "slot('id') == 'P1:exam1'"])
+def test_filter_error_reaches_on_error(data_dir, filter_rows):
+    """A filter that fails to evaluate is a row error, reported like a slot error.
+
+    That includes one calling ``slot()``: no slot is derived when the filter runs.
+    """
     errors = []
-    results = _stream({"Visit": _visit(filter_rows="no_such_function({exam})")}, data_dir, on_error=errors.append)
+    results = _stream({"Visit": _visit(filter_rows=filter_rows)}, data_dir, on_error=errors.append)
     assert results == []
     assert errors
     assert all(isinstance(e, TransformationError) and e.class_derivation_name == "Visit" for e in errors)

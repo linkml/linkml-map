@@ -446,7 +446,8 @@ class ObjectTransformer(Transformer):
         if class_deriv.filter_rows:
             counts = self.filter_counts.setdefault((class_deriv.name, class_deriv.filter_rows), [0, 0])
             counts[0] += 1
-            if not self._row_passes_filter(class_deriv, bindings, expr_functions):
+            # No slot is derived yet, so the filter doesn't get slot(): calling it is an error.
+            if not self._row_passes_filter(class_deriv, bindings, self.extension_functions):
                 return None
             counts[1] += 1
         for slot_deriv in class_deriv.slot_derivations.values():
