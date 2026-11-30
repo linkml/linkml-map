@@ -68,6 +68,9 @@ class _AmbiguousType:
 
 _AMBIGUOUS = _AmbiguousType()
 
+#: Returned by ``_apply_mappings`` when no mapping table has the key.
+_UNMAPPED = object()
+
 
 class MergedRow(dict):
     """A dict that remembers the original un-merged rows from an implicit join.
@@ -615,16 +618,19 @@ class ObjectTransformer(Transformer):
                 (v, source_class_slot) = self._resolve_fk_or_literal(populated_from, slot_derivation, context)
 
             v = self._nullify_missing_values(v, slot_derivation)
-            missing = v is None
+            # The fill is a target value: it replaces v after the offset, which skips None.
+            fill = slot_derivation.value_if_missing if v is None else None
 
             if (slot_derivation.value_mappings or slot_derivation.expression_mappings) and v is not None:
                 v = self._apply_mappings(slot_derivation, v, bindings, functions=expr_functions)
+                if v is _UNMAPPED:
+                    v, fill = None, slot_derivation.value_if_unmapped
 
             if slot_derivation.offset and v is not None:
                 v = self._apply_offset(v, slot_derivation, context.source_obj)
 
-            if missing:
-                v = slot_derivation.value_if_missing
+            if v is None:
+                v = fill
 
             logger.debug(
                 f"Pop slot {slot_derivation.name} => {v} using {slot_derivation.populated_from} // {context.source_obj}"
@@ -755,7 +761,7 @@ class ObjectTransformer(Transformer):
 
         Checks ``value_mappings`` first (literal result). On miss, falls through
         to ``expression_mappings`` (evaluated against *bindings*). Returns
-        ``value_if_unmapped`` (``None`` unless set) if neither table contains the key.
+        ``_UNMAPPED`` if neither table contains the key.
         """
         str_v = str(v)
         vm_hit = slot_derivation.value_mappings.get(str_v) if slot_derivation.value_mappings else None
@@ -765,7 +771,7 @@ class ObjectTransformer(Transformer):
             em_hit = slot_derivation.expression_mappings.get(str_v)
             if em_hit is not None:
                 return self._eval_expr(em_hit.value, bindings, functions=functions)
-        return slot_derivation.value_if_unmapped
+        return _UNMAPPED
 
     def _perform_fk_resolution(
         self,

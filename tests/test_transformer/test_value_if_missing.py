@@ -113,11 +113,17 @@ def test_fill_resolves_against_the_target_enum():
     assert _status(tr, {"pid": "P2", "status": 9}) == "UNKNOWN"
 
 
-def test_value_if_missing_skips_offset():
+@pytest.mark.parametrize(
+    ("fill", "years"),
+    [
+        ({"value_if_missing": 0}, None),
+        ({"value_if_unmapped": 0, "value_mappings": {"1": 10}}, 5),
+    ],
+)
+def test_fill_skips_offset(fill, years):
     """The fill is a target value, so an offset isn't added to it."""
-    years = {"value_if_missing": 0, "offset": {"offset_value": 365, "offset_field": "status"}}
-    tr = _transformer({}, years=years)
-    assert tr.map_object({"pid": "P1", "status": 1, "years": None}, source_type="answers")["years"] == 0
+    tr = _transformer({}, years={**fill, "offset": {"offset_value": 365, "offset_field": "status"}})
+    assert tr.map_object({"pid": "P1", "status": 1, "years": years}, source_type="answers")["years"] == 0
 
 
 def test_without_fills_behaviour_is_unchanged():
