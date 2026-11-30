@@ -1778,11 +1778,12 @@ def _enum_literal_msgs(slot_derivation: dict, *, strict: bool = False) -> list[V
         {"sex": {"value": "OMOP:8507"}},
         {"sex": {"value": "https://athena.ohdsi.org/search-terms/terms/8507"}},
         {"sex": {"populated_from": "gender", "value_mappings": {"f": "FEMALE", "m": "OMOP:8507", "u": None}}},
+        {"sex": {"populated_from": "gender", "value_if_missing": "FEMALE", "value_if_unmapped": "OMOP:8507"}},
         {"disease": {"value": "anything"}},
         {"note": {"value": "anything"}},
         {"sex": {"value": "female", "range": "string"}},
     ],
-    ids=["title", "key", "meaning-uri", "value-mappings", "open-enum", "non-enum", "spec-range-wins"],
+    ids=["title", "key", "meaning-uri", "value-mappings", "fills", "open-enum", "non-enum", "spec-range-wins"],
 )
 def test_semantics_enum_literals_that_resolve(slot_derivation):
     """Any spelling the runtime resolves passes; open enums and non-enum ranges are not checked."""
@@ -1796,6 +1797,17 @@ def test_semantics_unresolved_enum_literals_warn():
     )
     assert [(m.severity, m.message) for m in msgs] == [
         ("warning", "value_mappings[x]: 'OTHER' is not a permissible value of enum SexEnum"),
+    ]
+
+
+def test_semantics_unresolved_enum_fills_warn():
+    """A value_if_missing or value_if_unmapped that names no permissible value is reported."""
+    msgs = _enum_literal_msgs(
+        {"sex": {"populated_from": "gender", "value_if_missing": "UNKNWN", "value_if_unmapped": "OTHER"}},
+    )
+    assert [(m.severity, m.message) for m in msgs] == [
+        ("warning", "value_if_missing: 'UNKNWN' is not a permissible value of enum SexEnum"),
+        ("warning", "value_if_unmapped: 'OTHER' is not a permissible value of enum SexEnum"),
     ]
 
 
