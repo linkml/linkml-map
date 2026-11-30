@@ -429,10 +429,6 @@ class ObjectTransformer(Transformer):
             return source_obj
         class_deriv = class_derivation or self._get_class_derivation(source_type)
 
-        # Handle class-level pivot operations (UNMELT from EAV to wide format)
-        if class_deriv.pivot_operation:
-            return perform_pivot_operation(class_deriv.pivot_operation, source_obj, self.target_schemaview)
-
         context = DerivationContext(
             source_obj=source_obj,
             source_obj_typed=source_obj_typed,
@@ -450,6 +446,11 @@ class ObjectTransformer(Transformer):
             if not self._row_passes_filter(class_deriv, bindings, self.extension_functions):
                 return None
             counts[1] += 1
+
+        # Handle class-level pivot operations (UNMELT from EAV to wide format)
+        if class_deriv.pivot_operation:
+            return perform_pivot_operation(class_deriv.pivot_operation, source_obj, self.target_schemaview)
+
         for slot_deriv in class_deriv.slot_derivations.values():
             with self._slot_error_context(slot_deriv, context):
                 tgt_attrs[str(slot_deriv.name)] = self._derive_slot(
@@ -1215,12 +1216,18 @@ class ObjectTransformer(Transformer):
                 return v
 
         if source_class_slot.multivalued:
-            if isinstance(v, list):
-                return [self.map_object(v1, source_class_slot_range, target_range) for v1 in v]
-            elif isinstance(v, dict):
-                return {k1: self.map_object(v1, source_class_slot_range, target_range) for k1, v1 in v.items()}
-            else:
-                return [self.map_object(v, source_class_slot_range, target_range)]
+            # A None element stays; one whose class derivation's filter_rows rejects it is dropped.
+            if isinstance(v, dict):
+                return {
+                    k1: m
+                    for k1, v1 in v.items()
+                    if (m := self.map_object(v1, source_class_slot_range, target_range)) is not None or v1 is None
+                }
+            return [
+                m
+                for v1 in (v if isinstance(v, list) else [v])
+                if (m := self.map_object(v1, source_class_slot_range, target_range)) is not None or v1 is None
+            ]
         else:
             return self.map_object(v, source_class_slot_range, target_range)
 

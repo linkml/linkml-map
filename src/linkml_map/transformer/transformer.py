@@ -203,7 +203,7 @@ class Transformer(ABC):
     """``(enum, value)`` pairs already warned about in non-strict mode, so each logs once."""
 
     filter_counts: dict[tuple[str, str], list[int]] = field(default_factory=dict, repr=False)
-    """``[seen, kept]`` source rows per ``(class derivation, filter_rows)``, for the run summary."""
+    """``[seen, kept]`` source rows per ``(class derivation, filter_rows)``, to warn about a filter that keeps none."""
 
     spec_messages: list[Any] = field(default_factory=list)
     """Scan messages captured at spec-load time.

@@ -34,6 +34,16 @@ classes:
       pid:
         identifier: true
       cohort:
+  roster:
+    attributes:
+      entries:
+        range: exams
+        multivalued: true
+        inlined_as_list: true
+      by_pid:
+        range: exams
+        multivalued: true
+        inlined: true
 """
 
 TARGET = """\
@@ -129,6 +139,36 @@ def test_map_object_returns_none_for_rejected_row():
     tr = _transformer({"Visit": _visit(filter_rows="{exam} == 1")})
     assert tr.map_object({"pid": "P2", "exam": 2}, source_type="exams") is None
     assert tr.map_object({"pid": "P1", "exam": 1}, source_type="exams") == {"id": "P1:exam1", "label": "EXAM 1"}
+
+
+def test_filter_drops_objects_mapped_by_slot_range():
+    """An object nested under a slot, mapped by the slot's range, is left out when its filter rejects it."""
+    spec = {
+        "class_derivations": {
+            "roster": {"slot_derivations": {"entries": None, "by_pid": None}},
+            "exams": {"filter_rows": "{exam} == 1", "slot_derivations": {"pid": None}},
+        }
+    }
+    tr = ObjectTransformer(specification=spec, source_schemaview=SchemaView(SOURCE))
+    exams = [{"pid": "P1", "exam": 1}, {"pid": "P2", "exam": 2}]
+    roster = {"entries": exams, "by_pid": {e["pid"]: e for e in exams}}
+    assert tr.map_object(roster, source_type="roster") == {
+        "entries": [{"pid": "P1"}],
+        "by_pid": {"P1": {"pid": "P1"}},
+    }
+
+
+def test_filter_applies_before_a_pivot():
+    """A class derivation that pivots its rows still pivots only the rows its filter keeps."""
+    pivot = {"direction": "UNMELT", "variable_slot": "pid", "value_slot": "sbp"}
+    spec = {
+        "class_derivations": {
+            "Wide": {"populated_from": "exams", "filter_rows": "{exam} == 1", "pivot_operation": pivot}
+        }
+    }
+    tr = ObjectTransformer(specification=spec, source_schemaview=SchemaView(SOURCE))
+    assert tr.map_object({"pid": "P1", "exam": 1, "sbp": 120}, source_type="exams") == {"P1": 120}
+    assert tr.map_object({"pid": "P2", "exam": 2, "sbp": 130}, source_type="exams") is None
 
 
 @pytest.mark.parametrize("filter_rows", ["no_such_function({exam})", "slot('id') == 'P1:exam1'"])
