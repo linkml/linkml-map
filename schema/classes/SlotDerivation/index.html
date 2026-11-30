@@ -310,6 +310,28 @@ URI: [linkmlmap:class/SlotDerivation](https://w3id.org/linkml/transformer/class/
 
 
 
+      SlotDerivation : value_if_missing
+
+
+
+
+
+        SlotDerivation --&gt; &quot;0..1&quot; Any : value_if_missing
+        click Any href &quot;../../classes/Any/&quot;
+
+
+
+      SlotDerivation : value_if_unmapped
+
+
+
+
+
+        SlotDerivation --&gt; &quot;0..1&quot; Any : value_if_unmapped
+        click Any href &quot;../../classes/Any/&quot;
+
+
+
       SlotDerivation : value_mappings
 
 
@@ -343,6 +365,8 @@ URI: [linkmlmap:class/SlotDerivation](https://w3id.org/linkml/transformer/class/
 | [expr](../slots/expr.md) | 0..1 <br/> [String](../types/String.md) | An expression to be evaluated on the source object to derive the target slot | direct |
 | [value](../slots/value.md) | 0..1 <br/> [Any](../classes/Any.md) | A constant value to assign to the target slot | direct |
 | [missing_values](../slots/missing_values.md) | * <br/> [Any](../classes/Any.md) | Source values to treat as missing and emit as null instead of the literal val... | direct |
+| [value_if_missing](../slots/value_if_missing.md) | 0..1 <br/> [Any](../classes/Any.md) | The value to emit when the populated_from source value is missing: an empty c... | direct |
+| [value_if_unmapped](../slots/value_if_unmapped.md) | 0..1 <br/> [Any](../classes/Any.md) | The value to emit when a present source value matches no key in value_mapping... | direct |
 | [range](../slots/range.md) | 0..1 <br/> [String](../types/String.md) | The range (value type) to assign to the derived target slot, overriding the r... | direct |
 | [unit_conversion](../slots/unit_conversion.md) | 0..1 <br/> [UnitConversionConfiguration](../classes/UnitConversionConfiguration.md) | Configuration for converting the source value's unit of measure when deriving... | direct |
 | [inverse_of](../slots/inverse_of.md) | 0..1 <br/> [Inverse](../classes/Inverse.md) | Used to specify a class-slot tuple that is the inverse of the derived/target ... | direct |
@@ -540,6 +564,25 @@ URI: [linkmlmap:class/SlotDerivation](https://w3id.org/linkml/transformer/class/
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
 <span class="w">    </span><span class="nt">range</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Any</span>
 <span class="w">    </span><span class="nt">multivalued</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">value_if_missing</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">value_if_missing</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;The</span><span class="nv"> </span><span class="s">value</span><span class="nv"> </span><span class="s">to</span><span class="nv"> </span><span class="s">emit</span><span class="nv"> </span><span class="s">when</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">populated_from</span><span class="nv"> </span><span class="s">source</span><span class="nv"> </span><span class="s">value</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">missing:</span>
+<span class="w">      </span><span class="s">an</span><span class="nv"> </span><span class="s">empty</span><span class="nv"> </span><span class="s">cell,</span><span class="nv"> </span><span class="s">an</span><span class="nv"> </span><span class="s">absent</span><span class="nv"> </span><span class="s">column,</span><span class="nv"> </span><span class="s">or</span><span class="nv"> </span><span class="s">a</span><span class="nv"> </span><span class="s">code</span><span class="nv"> </span><span class="s">nulled</span><span class="nv"> </span><span class="s">by</span><span class="nv"> </span><span class="s">missing_values.</span><span class="nv"> </span><span class="s">It</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">a</span>
+<span class="w">      </span><span class="s">target</span><span class="nv"> </span><span class="s">value,</span><span class="nv"> </span><span class="s">so</span><span class="nv"> </span><span class="s">value_mappings</span><span class="nv"> </span><span class="s">and</span><span class="nv"> </span><span class="s">offset</span><span class="nv"> </span><span class="s">don</span><span class="se">&#39;&#39;</span><span class="s">t</span><span class="nv"> </span><span class="s">apply</span><span class="nv"> </span><span class="s">to</span><span class="nv"> </span><span class="s">it.&#39;</span>
+<span class="w">    </span><span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/linkml/transformer</span>
+<span class="w">    </span><span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">    </span><span class="nt">domain_of</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
+<span class="w">    </span><span class="nt">range</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Any</span>
+<span class="w">  </span><span class="nt">value_if_unmapped</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">value_if_unmapped</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">The value to emit when a present source value matches no key in value_mappings</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">or expression_mappings. Without it, such a value comes out null.</span>
+<span class="w">    </span><span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/linkml/transformer</span>
+<span class="w">    </span><span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">    </span><span class="nt">domain_of</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
+<span class="w">    </span><span class="nt">range</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Any</span>
 <span class="w">  </span><span class="nt">range</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">range</span>
 <span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">The range (value type) to assign to the derived target slot, overriding</span>
@@ -789,6 +832,27 @@ URI: [linkmlmap:class/SlotDerivation](https://w3id.org/linkml/transformer/class/
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
 <span class="w">    </span><span class="nt">range</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Any</span>
 <span class="w">    </span><span class="nt">multivalued</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">value_if_missing</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">value_if_missing</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;The</span><span class="nv"> </span><span class="s">value</span><span class="nv"> </span><span class="s">to</span><span class="nv"> </span><span class="s">emit</span><span class="nv"> </span><span class="s">when</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">populated_from</span><span class="nv"> </span><span class="s">source</span><span class="nv"> </span><span class="s">value</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">missing:</span>
+<span class="w">      </span><span class="s">an</span><span class="nv"> </span><span class="s">empty</span><span class="nv"> </span><span class="s">cell,</span><span class="nv"> </span><span class="s">an</span><span class="nv"> </span><span class="s">absent</span><span class="nv"> </span><span class="s">column,</span><span class="nv"> </span><span class="s">or</span><span class="nv"> </span><span class="s">a</span><span class="nv"> </span><span class="s">code</span><span class="nv"> </span><span class="s">nulled</span><span class="nv"> </span><span class="s">by</span><span class="nv"> </span><span class="s">missing_values.</span><span class="nv"> </span><span class="s">It</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">a</span>
+<span class="w">      </span><span class="s">target</span><span class="nv"> </span><span class="s">value,</span><span class="nv"> </span><span class="s">so</span><span class="nv"> </span><span class="s">value_mappings</span><span class="nv"> </span><span class="s">and</span><span class="nv"> </span><span class="s">offset</span><span class="nv"> </span><span class="s">don</span><span class="se">&#39;&#39;</span><span class="s">t</span><span class="nv"> </span><span class="s">apply</span><span class="nv"> </span><span class="s">to</span><span class="nv"> </span><span class="s">it.&#39;</span>
+<span class="w">    </span><span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/linkml/transformer</span>
+<span class="w">    </span><span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">    </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
+<span class="w">    </span><span class="nt">domain_of</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
+<span class="w">    </span><span class="nt">range</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Any</span>
+<span class="w">  </span><span class="nt">value_if_unmapped</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">value_if_unmapped</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">The value to emit when a present source value matches no key in value_mappings</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">or expression_mappings. Without it, such a value comes out null.</span>
+<span class="w">    </span><span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/linkml/transformer</span>
+<span class="w">    </span><span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">    </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
+<span class="w">    </span><span class="nt">domain_of</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SlotDerivation</span>
+<span class="w">    </span><span class="nt">range</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Any</span>
 <span class="w">  </span><span class="nt">range</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">range</span>
 <span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">The range (value type) to assign to the derived target slot, overriding</span>

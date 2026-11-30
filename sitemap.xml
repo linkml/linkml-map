@@ -605,6 +605,14 @@
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
+         <loc>https://linkml.github.io/linkml-map/schema/slots/value_if_missing/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
+         <loc>https://linkml.github.io/linkml-map/schema/slots/value_if_unmapped/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/value_mappings/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
