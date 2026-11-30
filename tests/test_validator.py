@@ -1803,10 +1803,10 @@ def test_semantics_unresolved_enum_literals_warn():
 def test_semantics_unresolved_enum_fills_warn():
     """A value_if_missing or value_if_unmapped that names no permissible value is reported."""
     msgs = _enum_literal_msgs(
-        {"sex": {"populated_from": "gender", "value_if_missing": "UNKNWN", "value_if_unmapped": "OTHER"}},
+        {"sex": {"populated_from": "gender", "value_if_missing": "MISSING", "value_if_unmapped": "OTHER"}},
     )
     assert [(m.severity, m.message) for m in msgs] == [
-        ("warning", "value_if_missing: 'UNKNWN' is not a permissible value of enum SexEnum"),
+        ("warning", "value_if_missing: 'MISSING' is not a permissible value of enum SexEnum"),
         ("warning", "value_if_unmapped: 'OTHER' is not a permissible value of enum SexEnum"),
     ]
 
