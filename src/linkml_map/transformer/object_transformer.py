@@ -457,7 +457,7 @@ class ObjectTransformer(Transformer):
         for slot_deriv in class_deriv.slot_derivations.values():
             with self._slot_error_context(slot_deriv, context):
                 tgt_attrs[str(slot_deriv.name)] = self._derive_slot(
-                    slot_deriv, context, target_type, bindings, expr_functions
+                    slot_deriv, context, target_type or class_deriv.name, bindings, expr_functions
                 )
         # Remove hidden slots from output (they exist only for slot() references)
         for slot_deriv in class_deriv.slot_derivations.values():
