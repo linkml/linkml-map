@@ -459,6 +459,12 @@ class ObjectTransformer(Transformer):
                 tgt_attrs[str(slot_deriv.name)] = self._derive_slot(
                     slot_deriv, context, target_type or class_deriv.name, bindings, expr_functions
                 )
+        if class_deriv.required_slots:
+            counts = self.required_counts.setdefault(class_deriv.name, [0, 0])
+            counts[0] += 1
+            if any(tgt_attrs.get(name) in (None, []) for name in class_deriv.required_slots):
+                return None
+            counts[1] += 1
         # Remove hidden slots from output (they exist only for slot() references)
         for slot_deriv in class_deriv.slot_derivations.values():
             if slot_deriv.hide:
@@ -1182,7 +1188,9 @@ class ObjectTransformer(Transformer):
                 class_derivation=cls_derivation,
             )
             if nested_result is None:
-                logger.debug("Row failed the filter for nested %r; emitting no object", cls_derivation.name)
+                logger.debug(
+                    "Row failed filter_rows or required_slots for nested %r; emitting no object", cls_derivation.name
+                )
                 continue
             # An object with every slot None has no content; leave it out as None slot values are.
             # A minted id hashes that content rather than adding to it, so it doesn't count.

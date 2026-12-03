@@ -205,6 +205,9 @@ class Transformer(ABC):
     filter_counts: dict[tuple[str, str], list[int]] = field(default_factory=dict, repr=False)
     """``[seen, kept]`` source rows per ``(class derivation, filter_rows)``, to warn about a filter that keeps none."""
 
+    required_counts: dict[str, list[int]] = field(default_factory=dict, repr=False)
+    """``[derived, kept]`` objects per class derivation with ``required_slots``, to warn when none is kept."""
+
     spec_messages: list[Any] = field(default_factory=list)
     """Scan messages captured at spec-load time.
 

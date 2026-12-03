@@ -407,7 +407,7 @@ def _map_data_single(
         click.echo(f"  - {err}", err=True)
         raise SystemExit(1) from err
     if tr_obj is None:
-        click.echo("The input object fails filter_rows; nothing to write.", err=True)
+        click.echo("The input object fails filter_rows or required_slots; nothing to write.", err=True)
     elif output_format in COLUMNAR_FORMATS:
         _dump_columnar(tr_obj, output_format, output, table_name)
     else:
@@ -550,6 +550,9 @@ def _map_data_streaming(
     for (cd_name, filter_rows), (seen, kept) in tr.filter_counts.items():
         if seen and not kept:
             logger.warning(f"{cd_name}: filter_rows {filter_rows!r} kept none of {seen} rows")
+    for cd_name, (derived, kept) in tr.required_counts.items():
+        if derived and not kept:
+            logger.warning(f"{cd_name}: required_slots kept none of {derived} objects")
 
     # Errors were already printed as they occurred; a mid-stream crash would
     # have propagated before reaching here. Reached only on clean completion.
