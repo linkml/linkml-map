@@ -177,3 +177,14 @@ def test_minted_id_does_not_keep_an_empty_object():
     assert with_cause["death"]["cause"] == "410"
     assert with_cause["death"]["id"]
     assert without["death"] is None
+
+
+def test_slot_shared_with_another_class_keeps_its_cardinality():
+    """A multivalued nested slot stays a list when another class has an attribute of the same name (#416)."""
+    target = TARGET + "  Registry:\n    attributes:\n      cause_of_death:\n"
+    tr = ObjectTransformer(
+        specification=yaml.safe_load(yaml.dump({"class_derivations": PER_ROW})),
+        source_schemaview=SchemaView(SOURCE),
+        target_schemaview=SchemaView(target),
+    )
+    assert tr.map_object(ROWS[0], source_type="people") == EXPECTED[0]
