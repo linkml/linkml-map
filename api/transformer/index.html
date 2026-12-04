@@ -3226,7 +3226,12 @@ set as <code>self.specification</code>.</p>
 <span class="normal">1411</span>
 <span class="normal">1412</span>
 <span class="normal">1413</span>
-<span class="normal">1414</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="normal">1414</span>
+<span class="normal">1415</span>
+<span class="normal">1416</span>
+<span class="normal">1417</span>
+<span class="normal">1418</span>
+<span class="normal">1419</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ObjectTransformer</span><span class="p">(</span><span class="n">Transformer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    A Transformer that works on in-memory dict objects.</span>
@@ -3400,7 +3405,7 @@ set as <code>self.specification</code>.</p>
         <span class="k">for</span> <span class="n">slot_deriv</span> <span class="ow">in</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">slot_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_slot_error_context</span><span class="p">(</span><span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
                 <span class="n">tgt_attrs</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">slot_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">)]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derive_slot</span><span class="p">(</span>
-                    <span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">target_type</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="n">expr_functions</span>
+                    <span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">target_type</span> <span class="ow">or</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="n">expr_functions</span>
                 <span class="p">)</span>
         <span class="c1"># Remove hidden slots from output (they exist only for slot() references)</span>
         <span class="k">for</span> <span class="n">slot_deriv</span> <span class="ow">in</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">slot_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
@@ -3538,6 +3543,8 @@ set as <code>self.specification</code>.</p>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">v</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">source_class_slot</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1"># A mapping result or a fill is already a target value, so the source range doesn&#39;t apply to it.</span>
+        <span class="n">is_target_value</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">if</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">v</span> <span class="o">=</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">value</span>
         <span class="k">elif</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">unit_conversion</span><span class="p">:</span>
@@ -3588,12 +3595,14 @@ set as <code>self.specification</code>.</p>
                 <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_mappings</span><span class="p">(</span><span class="n">slot_derivation</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="n">functions</span><span class="o">=</span><span class="n">expr_functions</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="n">_UNMAPPED</span><span class="p">:</span>
                     <span class="n">v</span><span class="p">,</span> <span class="n">fill</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">value_if_unmapped</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">is_target_value</span> <span class="o">=</span> <span class="kc">True</span>
 
             <span class="k">if</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">offset</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_offset</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">slot_derivation</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">source_obj</span><span class="p">)</span>
 
-            <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">v</span> <span class="o">=</span> <span class="n">fill</span>
+            <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">fill</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">v</span><span class="p">,</span> <span class="n">is_target_value</span> <span class="o">=</span> <span class="n">fill</span><span class="p">,</span> <span class="kc">True</span>
 
             <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">&quot;Pop slot </span><span class="si">{</span><span class="n">slot_derivation</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> =&gt; </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2"> using </span><span class="si">{</span><span class="n">slot_derivation</span><span class="o">.</span><span class="n">populated_from</span><span class="si">}</span><span class="s2"> // </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">source_obj</span><span class="si">}</span><span class="s2">&quot;</span>
@@ -3615,7 +3624,8 @@ set as <code>self.specification</code>.</p>
 
         <span class="k">if</span> <span class="n">source_class_slot</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">hide</span><span class="p">:</span>
             <span class="n">target_range</span> <span class="o">=</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">range</span>
-            <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_map_value_by_range</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">source_class_slot</span><span class="p">,</span> <span class="n">target_range</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">source_obj</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">is_target_value</span><span class="p">:</span>
+                <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_map_value_by_range</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">source_class_slot</span><span class="p">,</span> <span class="n">target_range</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">source_obj</span><span class="p">)</span>
             <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_coerce_cardinality</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">slot_derivation</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">class_deriv</span><span class="p">)</span>
             <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_coerce_datatype</span><span class="p">(</span>
                 <span class="n">v</span><span class="p">,</span> <span class="n">target_range</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_target_slot_datatype</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">class_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">slot_derivation</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
@@ -4708,7 +4718,7 @@ calls can reference them) but excluded from the returned dict.</p>
     <span class="k">for</span> <span class="n">slot_deriv</span> <span class="ow">in</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">slot_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_slot_error_context</span><span class="p">(</span><span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
             <span class="n">tgt_attrs</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">slot_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">)]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derive_slot</span><span class="p">(</span>
-                <span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">target_type</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="n">expr_functions</span>
+                <span class="n">slot_deriv</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">target_type</span> <span class="ow">or</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">bindings</span><span class="p">,</span> <span class="n">expr_functions</span>
             <span class="p">)</span>
     <span class="c1"># Remove hidden slots from output (they exist only for slot() references)</span>
     <span class="k">for</span> <span class="n">slot_deriv</span> <span class="ow">in</span> <span class="n">class_deriv</span><span class="o">.</span><span class="n">slot_derivations</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
@@ -4797,12 +4807,7 @@ returns the source value unchanged without trying further enums.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/object_transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1366</span>
-<span class="normal">1367</span>
-<span class="normal">1368</span>
-<span class="normal">1369</span>
-<span class="normal">1370</span>
-<span class="normal">1371</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1371</span>
 <span class="normal">1372</span>
 <span class="normal">1373</span>
 <span class="normal">1374</span>
@@ -4845,7 +4850,12 @@ returns the source value unchanged without trying further enums.</p>
 <span class="normal">1411</span>
 <span class="normal">1412</span>
 <span class="normal">1413</span>
-<span class="normal">1414</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_enum</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_value</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">enum_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">source_obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">1414</span>
+<span class="normal">1415</span>
+<span class="normal">1416</span>
+<span class="normal">1417</span>
+<span class="normal">1418</span>
+<span class="normal">1419</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_enum</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_value</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">enum_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">source_obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Transform a source enum value through one or more enum derivations.</span>
 
 <span class="sd">    Iterates *enum_names* in order. For each enum derivation, tries</span>
@@ -4922,12 +4932,7 @@ returns the source value unchanged without trying further enums.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/linkml_map/transformer/object_transformer.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1336</span>
-<span class="normal">1337</span>
-<span class="normal">1338</span>
-<span class="normal">1339</span>
-<span class="normal">1340</span>
-<span class="normal">1341</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1341</span>
 <span class="normal">1342</span>
 <span class="normal">1343</span>
 <span class="normal">1344</span>
@@ -4950,7 +4955,12 @@ returns the source value unchanged without trying further enums.</p>
 <span class="normal">1361</span>
 <span class="normal">1362</span>
 <span class="normal">1363</span>
-<span class="normal">1364</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_object</span><span class="p">(</span>
+<span class="normal">1364</span>
+<span class="normal">1365</span>
+<span class="normal">1366</span>
+<span class="normal">1367</span>
+<span class="normal">1368</span>
+<span class="normal">1369</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transform_object</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">source_obj</span><span class="p">:</span> <span class="n">YAMLRoot</span> <span class="o">|</span> <span class="n">BaseModel</span><span class="p">,</span>
     <span class="n">target_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">YAMLRoot</span><span class="p">]</span> <span class="o">|</span> <span class="nb">type</span><span class="p">[</span><span class="n">BaseModel</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>

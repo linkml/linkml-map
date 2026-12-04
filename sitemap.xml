@@ -2,722 +2,722 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://linkml.github.io/linkml-map/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/cli/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/faq/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/quickstart/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/writing-specs/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/api/compiler/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/api/expressions/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/api/extensions/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/api/functions/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/api/inference/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/api/session/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/api/transformer/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/examples/MetamodelMapping/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/examples/Tutorial/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/examples/biolink-subsetting/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/examples/denormalizing/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/datamodel/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/Agent/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/AggregationOperation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/AliasedClass/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/Any/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/ClassDefault/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/ClassDerivation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/CopyDirective/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/ElementDerivation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/EnumDerivation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/GroupingOperation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/Inverse/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/KeyVal/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/ObjectDerivation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/Offset/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/Organization/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/PermissibleValueDerivation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/Person/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/PivotOperation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/PrefixDerivation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/SchemaReference/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/SlotDerivation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/Software/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/SpecificationComponent/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/StringificationConfiguration/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/TransformationOperation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/TransformationSpecification/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/classes/UnitConversionConfiguration/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/enums/AggregationType/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/enums/CollectionType/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/enums/InvalidValueHandlingStrategy/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/enums/PivotDirectionType/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/enums/SerializationSyntaxType/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/schemas/linkml-map/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/add/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/affiliation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/aggregation_operation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/alias/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/author/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/cast_collection_as/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/class_defaults/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/class_derivations/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/class_name/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/class_named/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/comments/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/content_url/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/copy_all/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/copy_directives/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/creator/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/delimiter/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/derived_from/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/description/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/dictionary_key/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/direction/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/documentation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/element_name/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/enum_derivations/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/exclude/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/exclude_all/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/expr/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/expression_mappings/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/expression_to_expression_mappings/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/expression_to_value_mappings/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/filter_rows/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/hide/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/id/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/id_slots/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/implements/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/include/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/invalid_value_handling/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/inverse_of/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/is_a/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/join_on/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/joins/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/key/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/license/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/lookup_key/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/mapping_method/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/mint_ids/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/mirror_source/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/missing_values/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/mixins/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/name/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/none_if_non_numeric/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/null_handling/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/object_derivations/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/offset/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/offset_field/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/offset_reverse/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/offset_value/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/operator/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/orcid/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/over_slots/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/overrides/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/permissible_value_derivations/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/pivot_operation/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/populated_from/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/prefixes/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/publication_date/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/range/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/repository_url/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/reversed/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/reviewer/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/ror_id/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/schema_uri/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/slot_derivations/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/slot_name/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/slot_name_template/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_file/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_key/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_magnitude_slot/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_schema/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_schema_patches/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_slots/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_unit/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_unit_scheme/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/source_unit_slot/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/sources/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/stringification/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/syntax/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/target_definition/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/target_magnitude_slot/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/target_schema/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/target_unit/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/target_unit_scheme/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/target_unit_slot/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/title/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/type/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/type_designator/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/unit_conversion/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/unit_slot/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/unmelt_to_class/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/unmelt_to_slots/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/url/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/value/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/value_if_missing/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/value_if_unmapped/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/value_mappings/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/value_slot/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/variable_slot/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/slots/version/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Boolean/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/ClassReference/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Curie/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Date/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/DateOrDatetime/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Datetime/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Decimal/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Double/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/EnumReference/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Float/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Integer/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Jsonpath/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Jsonpointer/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Ncname/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Nodeidentifier/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Objectidentifier/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/SlotReference/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Sparqlpath/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/String/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Time/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Uri/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/schema/types/Uriorcurie/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
     <url>
          <loc>https://linkml.github.io/linkml-map/specification/compliance/</loc>
-         <lastmod>2026-11-30</lastmod>
+         <lastmod>2026-12-04</lastmod>
     </url>
 </urlset>
