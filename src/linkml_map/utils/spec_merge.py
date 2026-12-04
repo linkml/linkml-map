@@ -23,6 +23,8 @@ from typing import Any
 
 import yaml
 
+from linkml_map.utils.mapping_set import anchor_mapping_set_paths
+
 logger = logging.getLogger(__name__)
 
 
@@ -81,12 +83,15 @@ def load_spec_file(path: Path) -> list[dict[str, Any]]:
         data = yaml.safe_load(f)
 
     if isinstance(data, dict):
-        return [data]
-    if isinstance(data, list):
-        return [item for item in data if isinstance(item, dict)]
-
-    logger.warning("Skipping %s: expected dict or list, got %s", path, type(data).__name__)
-    return []
+        specs = [data]
+    elif isinstance(data, list):
+        specs = [item for item in data if isinstance(item, dict)]
+    else:
+        logger.warning("Skipping %s: expected dict or list, got %s", path, type(data).__name__)
+        return []
+    for spec in specs:
+        anchor_mapping_set_paths(spec, Path(path).parent)
+    return specs
 
 
 def merge_spec_dicts(spec_dicts: list[dict[str, Any]]) -> dict[str, Any]:
@@ -96,7 +101,7 @@ def merge_spec_dicts(spec_dicts: list[dict[str, Any]]) -> dict[str, Any]:
 
     - ``class_derivations``: appended in order (list or dict values are
       accumulated into a single list).
-    - ``class_defaults`` and ``enum_derivations``: merged by name (dict union).
+    - ``class_defaults``, ``enum_derivations`` and ``mapping_sets``: merged by name (dict union).
       Raises on duplicate names with conflicting definitions.
     - ``slot_derivations``: merged by name (dict union). Raises on duplicate
       slot names with conflicting definitions.
@@ -119,8 +124,9 @@ def merge_spec_dicts(spec_dicts: list[dict[str, Any]]) -> dict[str, Any]:
     merged_enum_derivations: dict[str, Any] = {}
     merged_class_defaults: dict[str, Any] = {}
     merged_slot_derivations: dict[str, Any] = {}
+    merged_mapping_sets: dict[str, Any] = {}
 
-    _COLLECTION_KEYS = {"class_derivations", "class_defaults", "enum_derivations", "slot_derivations"}
+    _COLLECTION_KEYS = {"class_derivations", "class_defaults", "enum_derivations", "slot_derivations", "mapping_sets"}
 
     for spec in spec_dicts:
         # Accumulate class_derivations
@@ -150,6 +156,15 @@ def merge_spec_dicts(spec_dicts: list[dict[str, Any]]) -> dict[str, Any]:
                     raise SpecMergeError(msg)
                 merged_enum_derivations[name] = body
 
+        # Union mapping_sets by name
+        ms = spec.get("mapping_sets")
+        if isinstance(ms, dict):
+            for name, body in ms.items():
+                if name in merged_mapping_sets and merged_mapping_sets[name] != body:
+                    msg = f"Conflicting mapping_sets for '{name}'"
+                    raise SpecMergeError(msg)
+                merged_mapping_sets[name] = body
+
         # Union slot_derivations by name
         sd = spec.get("slot_derivations")
         if isinstance(sd, dict):
@@ -175,6 +190,8 @@ def merge_spec_dicts(spec_dicts: list[dict[str, Any]]) -> dict[str, Any]:
         merged["enum_derivations"] = merged_enum_derivations
     if merged_slot_derivations:
         merged["slot_derivations"] = merged_slot_derivations
+    if merged_mapping_sets:
+        merged["mapping_sets"] = merged_mapping_sets
 
     return merged
 

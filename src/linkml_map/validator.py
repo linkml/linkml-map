@@ -20,6 +20,7 @@ import ast
 import concurrent.futures
 import json
 import logging
+from collections.abc import Iterator
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -39,6 +40,14 @@ from linkml_map.transformer.transformer import coercible_datatype
 from linkml_map.utils.enum_index import enum_index
 from linkml_map.utils.eval_utils import FUNCTIONS
 from linkml_map.utils.join_utils import resolve_join
+from linkml_map.utils.mapping_set import (
+    BROADENING_PREDICATES,
+    NARROWING_PREDICATES,
+    MappingSetError,
+    MappingTable,
+    ambiguous_sources,
+    load_mapping_table,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -531,6 +540,8 @@ def validate_spec_semantics(
         target_schemaview, data.get("target_schema"), target_schema, spec_base_path, "target_schema", messages
     )
 
+    _validate_mapping_sets(data, target_sv, spec_base_path, messages)
+
     if source_sv is None and target_sv is None:
         return messages
 
@@ -587,6 +598,88 @@ def validate_spec_semantics(
         _validate_enum_derivation(ed, source_sv, target_sv, messages)
 
     return messages
+
+
+def _iter_slot_derivations(class_derivations: Any, path: str = "") -> Iterator[tuple[str, str, dict[str, Any]]]:
+    """Yield ``(class name, slot path, slot derivation)`` for every slot derivation, nested ones included."""
+    for cd in iter_derivation_dicts(class_derivations):
+        cd_name = cd.get("name", "?")
+        cd_path = f"{path}class_derivations[{cd_name}]"
+        for sd in iter_derivation_dicts(cd.get("slot_derivations", [])):
+            sd_path = f"{cd_path}.slot_derivations[{sd.get('name', '?')}]"
+            yield cd_name, sd_path, sd
+            yield from _iter_slot_derivations(sd.get("class_derivations", []), f"{sd_path}.")
+
+
+def _validate_mapping_sets(
+    data: dict[str, Any],
+    target_sv: SchemaView | None,
+    spec_base_path: Path | None,
+    messages: list[ValidationMessage],
+) -> None:
+    """Check that each mapping set loads, and each ``mapped_by`` chain is usable.
+
+    A set that can't be read or inverted is an error, as is a ``mapped_by`` name with
+    no declaration. A chain that can yield several values for a single-valued target
+    slot, or that broadens and then narrows, is a warning.
+    """
+    tables: dict[str, MappingTable] = {}
+    for ms in iter_derivation_dicts(data.get("mapping_sets", [])):
+        name = ms.get("name", "?")
+        path = Path(ms.get("path", ""))
+        try:
+            tables[name] = load_mapping_table(
+                name,
+                spec_base_path / path if spec_base_path else path,
+                ms.get("predicates"),
+                ms.get("invert"),
+                ms.get("source_prefix"),
+                ms.get("target_prefix"),
+            )
+        except MappingSetError as err:
+            messages.append(ValidationMessage(severity="error", path=f"mapping_sets[{name}]", message=str(err)))
+
+    declared = {ms.get("name") for ms in iter_derivation_dicts(data.get("mapping_sets", []))}
+    for cd_name, sd_path, sd in _iter_slot_derivations(data.get("class_derivations", [])):
+        names = sd.get("mapped_by") or []
+        path = f"{sd_path}.mapped_by"
+        for name in names:
+            if name not in declared:
+                messages.append(
+                    ValidationMessage(
+                        severity="error", path=path, message=f"mapped_by names {name!r}, which is not in mapping_sets"
+                    )
+                )
+        if not names or any(name not in tables for name in names):
+            continue
+        chain = [tables[name] for name in names]
+
+        broadens = [i for i, t in enumerate(chain) if BROADENING_PREDICATES & set(t.predicates)]
+        narrows = [i for i, t in enumerate(chain) if NARROWING_PREDICATES & set(t.predicates)]
+        if broadens and narrows and min(broadens) < max(narrows):
+            messages.append(
+                ValidationMessage(
+                    severity="warning",
+                    path=path,
+                    message="mapped_by broadens a value and then narrows it, which can reach an unrelated term",
+                )
+            )
+
+        target_slot = None
+        if target_sv is not None and cd_name in target_sv.all_classes():
+            target_slot = {s.name: s for s in target_sv.class_induced_slots(cd_name)}.get(sd.get("name"))
+        if target_slot is not None and not target_slot.multivalued:
+            ambiguous = ambiguous_sources(chain)
+            if ambiguous:
+                examples = ", ".join(ambiguous[:5])
+                messages.append(
+                    ValidationMessage(
+                        severity="warning",
+                        path=path,
+                        message=f"{len(ambiguous)} source value(s) map to more than one value, but the target slot "
+                        f"is single-valued; a row holding one is an error (e.g. {examples})",
+                    )
+                )
 
 
 def _collect_class_derivation_pool(data: dict[str, Any]) -> dict[str, dict[str, Any]]:

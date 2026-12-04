@@ -2,6 +2,7 @@
 
 import logging
 from abc import ABC
+from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
@@ -33,6 +34,7 @@ from linkml_map.utils.expression_locations import (
     iter_expressions,
 )
 from linkml_map.utils.join_utils import infer_join_key
+from linkml_map.utils.mapping_set import MappingTable, anchor_mapping_set_paths, load_mapping_table
 from linkml_map.utils.schema_patch import apply_schema_patch
 
 logger = logging.getLogger(__name__)
@@ -205,6 +207,14 @@ class Transformer(ABC):
     filter_counts: dict[tuple[str, str], list[int]] = field(default_factory=dict, repr=False)
     """``[seen, kept]`` source rows per ``(class derivation, filter_rows)``, to warn about a filter that keeps none."""
 
+    mapping_counts: dict[tuple[str, ...], list[int]] = field(default_factory=dict, repr=False)
+    """``[looked up, unmapped]`` values per ``mapped_by`` chain of mapping set names."""
+
+    unmapped_values: dict[tuple[str, ...], Counter[str]] = field(default_factory=dict, repr=False)
+    """How often each value had no mapping, per ``mapped_by`` chain."""
+
+    _mapping_tables: dict[str, MappingTable] | None = field(default=None, repr=False)
+
     spec_messages: list[Any] = field(default_factory=list)
     """Scan messages captured at spec-load time.
 
@@ -273,8 +283,8 @@ class Transformer(ABC):
         """
         with open(path) as f:
             obj = yaml.safe_load(f)
-            self.spec_messages = normalize_spec(obj)
-            self.specification = TransformationSpecification(**obj)
+            anchor_mapping_set_paths(obj, Path(path).parent)
+            self._set_specification(obj)
 
     def load_transformer_specifications(self, paths: tuple[str | Path, ...]) -> None:
         """Load and merge multiple transformation spec files into a single specification.
@@ -288,9 +298,7 @@ class Transformer(ABC):
         """
         from linkml_map.utils.spec_merge import load_and_merge_specs
 
-        obj = load_and_merge_specs(paths)
-        self.spec_messages = normalize_spec(obj)
-        self.specification = TransformationSpecification(**obj)
+        self._set_specification(load_and_merge_specs(paths))
 
     def create_transformer_specification(self, obj: dict[str, Any]) -> None:
         """
@@ -301,8 +309,27 @@ class Transformer(ABC):
         :param path:
         :return:
         """
+        self._set_specification(obj)
+
+    def _set_specification(self, obj: dict[str, Any]) -> None:
+        """Normalize a raw specification dict, make it the specification, and read its mapping sets."""
         self.spec_messages = normalize_spec(obj)
         self.specification = TransformationSpecification(**obj)
+        self._mapping_tables = None
+        self.mapping_tables()
+
+    def mapping_tables(self) -> dict[str, MappingTable]:
+        """The specification's mapping sets as lookup tables, read from their files once.
+
+        :raises MappingSetError: If a mapping set's file can't be read or used as declared.
+        """
+        if self._mapping_tables is None:
+            mapping_sets = (self.specification.mapping_sets or {}) if self.specification else {}
+            self._mapping_tables = {
+                name: load_mapping_table(name, ms.path, ms.predicates, ms.invert, ms.source_prefix, ms.target_prefix)
+                for name, ms in mapping_sets.items()
+            }
+        return self._mapping_tables
 
     def _apply_source_schema_patches(self) -> None:
         """Apply source_schema_patches from specification to source_schemaview."""

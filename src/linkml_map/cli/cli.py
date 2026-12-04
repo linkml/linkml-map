@@ -550,6 +550,14 @@ def _map_data_streaming(
     for (cd_name, filter_rows), (seen, kept) in tr.filter_counts.items():
         if seen and not kept:
             logger.warning(f"{cd_name}: filter_rows {filter_rows!r} kept none of {seen} rows")
+    for names, (looked_up, unmapped) in tr.mapping_counts.items():
+        if unmapped:
+            values = tr.unmapped_values[names]
+            most_common = ", ".join(f"{value} ({n})" for value, n in values.most_common(10))
+            logger.warning(
+                f"mapped_by {' > '.join(names)}: {unmapped} of {looked_up} values had no mapping "
+                f"({len(values)} distinct), most often: {most_common}"
+            )
 
     # Errors were already printed as they occurred; a mid-stream crash would
     # have propagated before reaching here. Reached only on clean completion.
