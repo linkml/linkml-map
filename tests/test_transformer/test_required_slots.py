@@ -189,7 +189,7 @@ def test_dropped_children_cascade_to_the_parent(data_dir):
     [
         (["status"], []),
         (["id", "status"], []),
-        (["staus"], ["required_slots names 'staus'"]),
+        (["no_such_slot"], ["required_slots names 'no_such_slot'"]),
     ],
 )
 def test_validate_spec_checks_required_slot_names(required_slots, expected):
