@@ -226,4 +226,33 @@ def test_map_data_warns_when_required_slots_keep_no_objects(data_dir, mappings, 
             ],
         )
     assert result.exit_code == 0, result.output
-    assert ("Condition: required_slots kept none of 4 objects" in caplog.text) == kept_none
+    warning = "Condition from answers: required_slots ['status'] kept none of 4 objects"
+    assert (warning in caplog.text) == kept_none
+
+
+def test_validate_spec_accepts_an_inherited_required_slot():
+    """A slot derived on an is_a ancestor can be required, as it can at run time."""
+    base = {"slot_derivations": {"status": {"populated_from": "status", "value_mappings": {"Y": "PRESENT"}}}}
+    child = {
+        "populated_from": "answers",
+        "is_a": "Base",
+        "required_slots": ["status"],
+        "slot_derivations": {"id": {"populated_from": "pid"}},
+    }
+    class_derivations = {"Base": base, "Condition": child}
+    messages = validate_spec_semantics(
+        {"class_derivations": class_derivations}, source_schemaview=SchemaView(SOURCE), strict=True
+    )
+    assert [m for m in messages if "required_slots" in m.path] == []
+    tr = _transformer(class_derivations)
+    assert tr.map_object({"pid": "P1", "status": "Y"}, source_type="answers") == {"id": "P1", "status": "PRESENT"}
+    assert tr.map_object({"pid": "P3", "status": "X"}, source_type="answers") is None
+
+
+def test_derivations_sharing_a_name_are_counted_apart():
+    """One derivation keeping every object doesn't hide another of the same name keeping none."""
+    tr = _transformer({"ObservationSet": _observation_set()})
+    for pid, dbp in (("P1", 80), ("P2", 85)):
+        tr.map_object({"pid": pid, "dbp": dbp}, source_type="answers")
+    counts = {cd.slot_derivations["kind"].value: n for cd, n in tr.required_counts.values()}
+    assert counts == {"systolic": [2, 0], "diastolic": [2, 2]}

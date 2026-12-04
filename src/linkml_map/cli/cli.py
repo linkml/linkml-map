@@ -550,9 +550,10 @@ def _map_data_streaming(
     for (cd_name, filter_rows), (seen, kept) in tr.filter_counts.items():
         if seen and not kept:
             logger.warning(f"{cd_name}: filter_rows {filter_rows!r} kept none of {seen} rows")
-    for cd_name, (derived, kept) in tr.required_counts.items():
+    for cd, (derived, kept) in tr.required_counts.values():
         if derived and not kept:
-            logger.warning(f"{cd_name}: required_slots kept none of {derived} objects")
+            source = f" from {cd.populated_from}" if cd.populated_from else ""
+            logger.warning(f"{cd.name}{source}: required_slots {cd.required_slots} kept none of {derived} objects")
 
     # Errors were already printed as they occurred; a mid-stream crash would
     # have propagated before reaching here. Reached only on clean completion.

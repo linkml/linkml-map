@@ -460,7 +460,9 @@ class ObjectTransformer(Transformer):
                     slot_deriv, context, target_type or class_deriv.name, bindings, expr_functions
                 )
         if class_deriv.required_slots:
-            counts = self.required_counts.setdefault(class_deriv.name, [0, 0])
+            # A derivation looked up by source type is unique to it, and may be a fresh merged copy each call.
+            key = source_type if class_derivation is None else id(class_derivation)
+            _, counts = self.required_counts.setdefault(key, (class_deriv, [0, 0]))
             counts[0] += 1
             if any(tgt_attrs.get(name) in (None, []) for name in class_deriv.required_slots):
                 return None

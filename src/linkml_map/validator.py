@@ -751,7 +751,7 @@ def _validate_class_derivation(
             messages,
         )
 
-    derived_slots = {sd.get("name") for sd in slot_derivation_dicts}
+    derived_slots, _ = _with_inherited_derivations(cd, derivation_pool or {})
     messages.extend(
         ValidationMessage(
             severity="error",
