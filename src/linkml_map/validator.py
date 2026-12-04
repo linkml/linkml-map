@@ -751,6 +751,17 @@ def _validate_class_derivation(
             messages,
         )
 
+    derived_slots, _ = _with_inherited_derivations(cd, derivation_pool or {})
+    messages.extend(
+        ValidationMessage(
+            severity="error",
+            path=f"{cd_path}.required_slots",
+            message=f"required_slots names {name!r}, which is not a slot derivation of this class derivation",
+        )
+        for name in cd.get("required_slots") or []
+        if name not in derived_slots
+    )
+
     for sd in slot_derivation_dicts:
         sd_name = sd.get("name", "?")
         sd_path = f"{cd_path}.slot_derivations[{sd_name}]"

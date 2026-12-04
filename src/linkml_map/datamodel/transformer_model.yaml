@@ -360,6 +360,14 @@ classes:
           the top level, and no nested object under a slot.
         examples:
           - value: "{visit_code} == 3"
+      required_slots:
+        range: string
+        multivalued: true
+        description: >-
+          Slot derivations that must come out with a value for the object to be
+          emitted. If any of them is None or an empty list once the slots are
+          derived, the row yields no object: no record at the top level, and no
+          nested object under a slot.
       pivot_operation:
         range: PivotOperation
         description: Configuration for pivot (unmelt) operations at class level

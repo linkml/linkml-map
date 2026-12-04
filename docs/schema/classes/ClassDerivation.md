@@ -142,6 +142,8 @@ URI: [linkmlmap:class/ClassDerivation](https://w3id.org/linkml/transformer/class
         
       ClassDerivation : populated_from
         
+      ClassDerivation : required_slots
+        
       ClassDerivation : slot_derivations
         
           
@@ -200,6 +202,7 @@ URI: [linkmlmap:class/ClassDerivation](https://w3id.org/linkml/transformer/class
 | [slot_derivations](../slots/slot_derivations.md) | * <br/> [SlotDerivation](../classes/SlotDerivation.md) | Instructions on how to derive the slots of this target class from source data | direct |
 | [target_definition](../slots/target_definition.md) | 0..1 <br/> [Any](../classes/Any.md) | LinkML class definition object for this slot | direct |
 | [filter_rows](../slots/filter_rows.md) | 0..1 <br/> [String](../types/String.md) | An expression evaluated on each source row, using the LinkML expression langu... | direct |
+| [required_slots](../slots/required_slots.md) | * <br/> [String](../types/String.md) | Slot derivations that must come out with a value for the object to be emitted | direct |
 | [pivot_operation](../slots/pivot_operation.md) | 0..1 <br/> [PivotOperation](../classes/PivotOperation.md) | Configuration for pivot (unmelt) operations at class level | direct |
 | [mint_ids](../slots/mint_ids.md) | 0..1 <br/> [Boolean](../types/Boolean.md) | Overrides the specification's mint_ids, and the target class's entry in class... | direct |
 | [name](../slots/name.md) | 1 <br/> [String](../types/String.md) | Name of the element in the target schema | [ElementDerivation](../classes/ElementDerivation.md) |
@@ -350,6 +353,18 @@ attributes:
     domain_of:
     - ClassDerivation
     range: string
+  required_slots:
+    name: required_slots
+    description: 'Slot derivations that must come out with a value for the object
+      to be emitted. If any of them is None or an empty list once the slots are derived,
+      the row yields no object: no record at the top level, and no nested object under
+      a slot.'
+    from_schema: https://w3id.org/linkml/transformer
+    rank: 1000
+    domain_of:
+    - ClassDerivation
+    range: string
+    multivalued: true
   pivot_operation:
     name: pivot_operation
     description: Configuration for pivot (unmelt) operations at class level
@@ -462,6 +477,19 @@ attributes:
     domain_of:
     - ClassDerivation
     range: string
+  required_slots:
+    name: required_slots
+    description: 'Slot derivations that must come out with a value for the object
+      to be emitted. If any of them is None or an empty list once the slots are derived,
+      the row yields no object: no record at the top level, and no nested object under
+      a slot.'
+    from_schema: https://w3id.org/linkml/transformer
+    rank: 1000
+    owner: ClassDerivation
+    domain_of:
+    - ClassDerivation
+    range: string
+    multivalued: true
   pivot_operation:
     name: pivot_operation
     description: Configuration for pivot (unmelt) operations at class level

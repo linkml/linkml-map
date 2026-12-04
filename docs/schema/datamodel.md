@@ -125,6 +125,7 @@ Name: linkml-map
 | [publication_date](slots/publication_date.md) | date of publication of this transformation specification |
 | [range](slots/range.md) | The range (value type) to assign to the derived target slot, overriding the r... |
 | [repository_url](slots/repository_url.md) | URL to a code repository |
+| [required_slots](slots/required_slots.md) | Slot derivations that must come out with a value for the object to be emitted |
 | [reversed](slots/reversed.md) | If true, reverse the operation, splitting a delimited or serialized string ba... |
 | [reviewer](slots/reviewer.md) | A list of reviewers of this transformation specification |
 | [ror_id](slots/ror_id.md) | ROR (Research Organization Registry) identifier |

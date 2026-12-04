@@ -160,6 +160,43 @@ A filter can read joined tables like any expression (`{people.cohort} == "origin
 On a nested class derivation it decides whether the row contributes that object: a
 rejected row adds nothing to a multivalued slot and leaves a single-valued one empty.
 
+## Requiring Slots
+
+`filter_rows` decides from the source row. When the test is whether a slot came out with a
+value — a status that mapped, a nested list that isn't empty — name the slot in
+`required_slots`:
+
+```yaml
+class_derivations:
+  Condition:
+    populated_from: answers
+    required_slots: [status]
+    slot_derivations:
+      id:
+        populated_from: pid
+      kind:
+        value: smoking
+      status:
+        populated_from: smoker
+        value_mappings:
+          'Y': PRESENT
+          'N': ABSENT
+```
+
+A row whose `smoker` is empty or isn't `Y` or `N` yields no `Condition`. Without
+`required_slots` it would yield one holding an id and `kind: smoking` but no status.
+
+- Every named slot must have a value: one that is None or an empty list drops the object.
+- The check runs once the slots are derived, so a `value_if_missing` or `value_if_unmapped`
+  fill counts as a value, and so does a slot marked `hide`.
+- It works on a nested class derivation too. A parent that requires the slot holding its
+  nested objects is dropped when none of them is left.
+- If it keeps none of a class derivation's objects, `map-data` logs a warning when the run
+  ends, as for `filter_rows`.
+
+Unlike a filter, it derives every slot of a row before dropping it, so a row that fails to
+derive is still an error. Use `filter_rows` where the source row alone decides.
+
 ## Working with Auto-Generated Schemas
 
 When working with schemas auto-generated from tabular data (e.g., via [schema-automator](https://github.com/linkml/schema-automator)),
