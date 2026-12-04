@@ -40,6 +40,7 @@
               {title: "Typing Output to the Target Schema", url: "#typing-output-to-the-target-schema" },
               {title: "Joining Tables", url: "#joining-tables" },
               {title: "Filtering Rows", url: "#filtering-rows" },
+              {title: "Requiring Slots", url: "#requiring-slots" },
               {title: "Working with Auto-Generated Schemas", url: "#working-with-auto-generated-schemas" },
               {title: "Identifiers", url: "#identifiers" },
           ]},
@@ -213,6 +214,38 @@ under <code>--strict</code>.</p>
 <p>A filter can read joined tables like any expression (<code>{people.cohort} == "original"</code>).
 On a nested class derivation it decides whether the row contributes that object: a
 rejected row adds nothing to a multivalued slot and leaves a single-valued one empty.</p>
+<h2 id="requiring-slots">Requiring Slots</h2>
+<p><code>filter_rows</code> decides from the source row. When the test is whether a slot came out with a
+value — a status that mapped, a nested list that isn't empty — name the slot in
+<code>required_slots</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">class_derivations</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">Condition</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">populated_from</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">answers</span>
+<span class="w">    </span><span class="nt">required_slots</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">status</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">slot_derivations</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">id</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">populated_from</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pid</span>
+<span class="w">      </span><span class="nt">kind</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smoking</span>
+<span class="w">      </span><span class="nt">status</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">populated_from</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smoker</span>
+<span class="w">        </span><span class="nt">value_mappings</span><span class="p">:</span>
+<span class="w">          </span><span class="s">&#39;Y&#39;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PRESENT</span>
+<span class="w">          </span><span class="s">&#39;N&#39;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ABSENT</span>
+</code></pre></div>
+<p>A row whose <code>smoker</code> is empty or isn't <code>Y</code> or <code>N</code> yields no <code>Condition</code>. Without
+<code>required_slots</code> it would yield one holding an id and <code>kind: smoking</code> but no status.</p>
+<ul>
+<li>Every named slot must have a value: one that is None or an empty list drops the object.</li>
+<li>The check runs once the slots are derived, so a <code>value_if_missing</code> or <code>value_if_unmapped</code>
+  fill counts as a value, and so does a slot marked <code>hide</code>.</li>
+<li>It works on a nested class derivation too. A parent that requires the slot holding its
+  nested objects is dropped when none of them is left.</li>
+<li>If it keeps none of a class derivation's objects, <code>map-data</code> logs a warning when the run
+  ends, as for <code>filter_rows</code>.</li>
+</ul>
+<p>Unlike a filter, it derives every slot of a row before dropping it, so a row that fails to
+derive is still an error. Use <code>filter_rows</code> where the source row alone decides.</p>
 <h2 id="working-with-auto-generated-schemas">Working with Auto-Generated Schemas</h2>
 <p>When working with schemas auto-generated from tabular data (e.g., via <a href="https://github.com/linkml/schema-automator">schema-automator</a>),
 foreign key relationships may not be defined. The <code>source_schema_patches</code> feature allows you to augment the source schema
