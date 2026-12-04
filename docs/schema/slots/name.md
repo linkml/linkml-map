@@ -29,6 +29,7 @@ URI: [linkmlmap:slot/name](https://w3id.org/linkml/transformer/slot/name)
 | [EnumDerivation](../classes/EnumDerivation.md) | A specification of how to derive the value of a target enum from a source enu... |  no  |
 | [PermissibleValueDerivation](../classes/PermissibleValueDerivation.md) | A specification of how to derive the value of a PV from a source enum |  no  |
 | [PrefixDerivation](../classes/PrefixDerivation.md) | A specification of how to derive a target prefix declaration |  no  |
+| [MappingSet](../classes/MappingSet.md) | Experimental |  no  |
 | [Agent](../classes/Agent.md) | An entity that can create or contribute to a digital object, such as an autho... |  no  |
 | [Person](../classes/Person.md) | An individual person who contributes to a mapping specification |  no  |
 | [Organization](../classes/Organization.md) | An organization or institution that contributes to a mapping specification |  no  |
@@ -46,7 +47,7 @@ URI: [linkmlmap:slot/name](https://w3id.org/linkml/transformer/slot/name)
 | Property | Value |
 | --- | --- |
 | Range | NONE |
-| Domain Of | [SchemaReference](../classes/SchemaReference.md), [ElementDerivation](../classes/ElementDerivation.md), [ClassDefault](../classes/ClassDefault.md), [ObjectDerivation](../classes/ObjectDerivation.md), [SlotDerivation](../classes/SlotDerivation.md), [EnumDerivation](../classes/EnumDerivation.md), [PermissibleValueDerivation](../classes/PermissibleValueDerivation.md), [Agent](../classes/Agent.md) |
+| Domain Of | [SchemaReference](../classes/SchemaReference.md), [ElementDerivation](../classes/ElementDerivation.md), [ClassDefault](../classes/ClassDefault.md), [ObjectDerivation](../classes/ObjectDerivation.md), [SlotDerivation](../classes/SlotDerivation.md), [EnumDerivation](../classes/EnumDerivation.md), [PermissibleValueDerivation](../classes/PermissibleValueDerivation.md), [MappingSet](../classes/MappingSet.md), [Agent](../classes/Agent.md) |
 
 
 
@@ -87,6 +88,7 @@ domain_of:
 - SlotDerivation
 - EnumDerivation
 - PermissibleValueDerivation
+- MappingSet
 - Agent
 
 ```

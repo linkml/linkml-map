@@ -499,6 +499,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
     range: string
     required: true

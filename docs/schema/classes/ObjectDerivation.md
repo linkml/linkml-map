@@ -243,6 +243,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
     required: false
   class_derivations:
@@ -286,6 +287,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
     required: false
   class_derivations:

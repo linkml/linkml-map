@@ -247,6 +247,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
   expr:
     name: expr
@@ -323,6 +324,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
     required: true
   expr:

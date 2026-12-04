@@ -109,6 +109,17 @@ URI: [linkmlmap:class/TransformationSpecification](https://w3id.org/linkml/trans
         
       TransformationSpecification : mapping_method
         
+      TransformationSpecification : mapping_sets
+        
+          
+    
+        
+        
+        TransformationSpecification --> "*" MappingSet : mapping_sets
+        click MappingSet href "../../classes/MappingSet/"
+    
+
+        
       TransformationSpecification : mint_ids
         
       TransformationSpecification : prefixes
@@ -226,6 +237,7 @@ URI: [linkmlmap:class/TransformationSpecification](https://w3id.org/linkml/trans
 | [class_defaults](../slots/class_defaults.md) | * <br/> [ClassDefault](../classes/ClassDefault.md) | Settings for every class derivation whose target is the named class, unless t... | direct |
 | [class_derivations](../slots/class_derivations.md) | * <br/> [ClassDerivation](../classes/ClassDerivation.md) | Instructions on how to derive a set of classes in the target schema from clas... | direct |
 | [enum_derivations](../slots/enum_derivations.md) | * <br/> [EnumDerivation](../classes/EnumDerivation.md) | Instructions on how to derive a set of enums in the target schema | direct |
+| [mapping_sets](../slots/mapping_sets.md) | * <br/> [MappingSet](../classes/MappingSet.md) | Experimental | direct |
 | [slot_derivations](../slots/slot_derivations.md) | * <br/> [SlotDerivation](../classes/SlotDerivation.md) | Instructions on how to derive a set of top level slots in the target schema | direct |
 | [description](../slots/description.md) | 0..1 <br/> [String](../types/String.md) | description of the specification component | [SpecificationComponent](../classes/SpecificationComponent.md) |
 | [implements](../slots/implements.md) | * <br/> [Uriorcurie](../types/Uriorcurie.md) | A reference to a specification that this component implements | [SpecificationComponent](../classes/SpecificationComponent.md) |
@@ -490,6 +502,17 @@ attributes:
     range: EnumDerivation
     multivalued: true
     inlined: true
+  mapping_sets:
+    name: mapping_sets
+    description: Experimental. Named mapping tables read from SSSOM/TSV files, which
+      a slot derivation uses through mapped_by.
+    from_schema: https://w3id.org/linkml/transformer
+    rank: 1000
+    domain_of:
+    - TransformationSpecification
+    range: MappingSet
+    multivalued: true
+    inlined: true
   slot_derivations:
     name: slot_derivations
     description: Instructions on how to derive a set of top level slots in the target
@@ -744,6 +767,18 @@ attributes:
     domain_of:
     - TransformationSpecification
     range: EnumDerivation
+    multivalued: true
+    inlined: true
+  mapping_sets:
+    name: mapping_sets
+    description: Experimental. Named mapping tables read from SSSOM/TSV files, which
+      a slot derivation uses through mapped_by.
+    from_schema: https://w3id.org/linkml/transformer
+    rank: 1000
+    owner: TransformationSpecification
+    domain_of:
+    - TransformationSpecification
+    range: MappingSet
     multivalued: true
     inlined: true
   slot_derivations:

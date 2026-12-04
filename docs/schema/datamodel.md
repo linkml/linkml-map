@@ -34,6 +34,7 @@ Name: linkml-map
 | [CopyDirective](classes/CopyDirective.md) | Instructs a Schema Mapper in how to map to a target schema |
 | [Inverse](classes/Inverse.md) | Used for back references in mapping to relational model |
 | [KeyVal](classes/KeyVal.md) | A generic key-value pair |
+| [MappingSet](classes/MappingSet.md) | Experimental |
 | [Offset](classes/Offset.md) | Configuration for calculating a value by applying an offset to a baseline val... |
 | [SchemaReference](classes/SchemaReference.md) | A reference to a LinkML schema, with optional version and locator metadata |
 | [SpecificationComponent](classes/SpecificationComponent.md) |  |
@@ -95,13 +96,16 @@ Name: linkml-map
 | [include](slots/include.md) | Add certain sub-elements to the list of sub-elements to be copied |
 | [invalid_value_handling](slots/invalid_value_handling.md) | How to handle values that cannot be interpreted as valid input to the aggrega... |
 | [inverse_of](slots/inverse_of.md) | Used to specify a class-slot tuple that is the inverse of the derived/target ... |
+| [invert](slots/invert.md) | Read the file in reverse: a source value matches a mapping's object and yield... |
 | [is_a](slots/is_a.md) | The parent element that the derived target element inherits from |
 | [join_on](slots/join_on.md) | shorthand for source_key and lookup_key when both share the same column name |
 | [joins](slots/joins.md) | Additional classes to be joined to derive instances of the target class |
 | [key](slots/key.md) | The key |
 | [license](slots/license.md) | license under which this transformation specification is published |
 | [lookup_key](slots/lookup_key.md) | column in the secondary (joined) table used as the join key |
+| [mapped_by](slots/mapped_by.md) | Experimental |
 | [mapping_method](slots/mapping_method.md) | The method used to create this mapping, e |
+| [mapping_sets](slots/mapping_sets.md) | Experimental |
 | [mint_ids](slots/mint_ids.md) | Whether to synthesize an identifier from a hash of the record's content when ... |
 | [mirror_source](slots/mirror_source.md) | If true, pass the source value through unchanged instead of transforming it |
 | [missing_values](slots/missing_values.md) | Source values to treat as missing and emit as null instead of the literal val... |
@@ -118,9 +122,11 @@ Name: linkml-map
 | [orcid](slots/orcid.md) | ORCID identifier for the person |
 | [over_slots](slots/over_slots.md) | The source slots whose values are combined into the stringified result |
 | [overrides](slots/overrides.md) | overrides source schema slots |
+| [path](slots/path.md) | Path to the SSSOM/TSV file, with its metadata block embedded |
 | [permissible_value_derivations](slots/permissible_value_derivations.md) | Instructions on how to derive a set of PVs in the target schema |
 | [pivot_operation](slots/pivot_operation.md) | Configuration for pivot (unmelt) operations at class level |
 | [populated_from](slots/populated_from.md) | Source class to derive this target class from |
+| [predicates](slots/predicates.md) | The mapping predicates to accept, as CURIEs, in order of preference |
 | [prefixes](slots/prefixes.md) | maps prefixes to URL expansions |
 | [publication_date](slots/publication_date.md) | date of publication of this transformation specification |
 | [range](slots/range.md) | The range (value type) to assign to the derived target slot, overriding the r... |
@@ -135,6 +141,7 @@ Name: linkml-map
 | [source_file](slots/source_file.md) | Optional file path or URL from which the schema can be loaded |
 | [source_key](slots/source_key.md) | column in the primary (populated_from) table used as the join key |
 | [source_magnitude_slot](slots/source_magnitude_slot.md) | For structured value-and-unit source input, the key within the source value t... |
+| [source_prefix](slots/source_prefix.md) | A CURIE prefix added to a source value before it is looked up, for source dat... |
 | [source_schema](slots/source_schema.md) | Reference to the schema that describes the source (input) objects |
 | [source_schema_patches](slots/source_schema_patches.md) | Schema patches to apply to the source schema before transformation |
 | [source_slots](slots/source_slots.md) | For MELT, the list of wide-format slots to melt |
@@ -146,6 +153,7 @@ Name: linkml-map
 | [syntax](slots/syntax.md) | Serialization syntax used to stringify the values when no delimiter is given |
 | [target_definition](slots/target_definition.md) | LinkML class definition object for this slot |
 | [target_magnitude_slot](slots/target_magnitude_slot.md) | When emitting structured output, the key to write the converted magnitude int... |
+| [target_prefix](slots/target_prefix.md) | A CURIE prefix removed from a mapped value, for a target that holds bare code... |
 | [target_schema](slots/target_schema.md) | Reference to the schema that describes the target (output) objects |
 | [target_unit](slots/target_unit.md) | The unit to convert the value into |
 | [target_unit_scheme](slots/target_unit_scheme.md) | The unit scheme or system identifying target_unit (for example ucum) |

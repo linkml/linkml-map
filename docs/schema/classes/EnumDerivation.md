@@ -254,6 +254,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
   populated_from:
     name: populated_from
@@ -335,6 +336,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
     required: true
   populated_from:
