@@ -264,7 +264,9 @@ classes:
           A mapping table that is applied directly to mappings, in order of precedence.
           Keys should always be quoted in YAML to prevent type coercion — unquoted
           true/false become booleans and bare numbers become integers, which will not
-          match the stringified source value used for lookup.
+          match the stringified source value used for lookup. A slot's mappings take
+          precedence over an enum derivation for the source slot's enum: the mapped
+          value is not passed through that derivation.
       expression_mappings:
         range: KeyVal
         multivalued: true
