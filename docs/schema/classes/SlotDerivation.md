@@ -140,6 +140,8 @@ URI: [linkmlmap:class/SlotDerivation](https://w3id.org/linkml/transformer/class/
     
 
         
+      SlotDerivation : mapped_by
+        
       SlotDerivation : mirror_source
         
       SlotDerivation : missing_values
@@ -323,6 +325,7 @@ URI: [linkmlmap:class/SlotDerivation](https://w3id.org/linkml/transformer/class/
 | [missing_values](../slots/missing_values.md) | * <br/> [Any](../classes/Any.md) | Source values to treat as missing and emit as null instead of the literal val... | direct |
 | [value_if_missing](../slots/value_if_missing.md) | 0..1 <br/> [Any](../classes/Any.md) | The value to emit when the populated_from source value is missing: an empty c... | direct |
 | [value_if_unmapped](../slots/value_if_unmapped.md) | 0..1 <br/> [Any](../classes/Any.md) | The value to emit when a present source value matches no key in value_mapping... | direct |
+| [mapped_by](../slots/mapped_by.md) | * <br/> [String](../types/String.md) | Experimental | direct |
 | [range](../slots/range.md) | 0..1 <br/> [String](../types/String.md) | The range (value type) to assign to the derived target slot, overriding the r... | direct |
 | [unit_conversion](../slots/unit_conversion.md) | 0..1 <br/> [UnitConversionConfiguration](../classes/UnitConversionConfiguration.md) | Configuration for converting the source value's unit of measure when deriving... | direct |
 | [inverse_of](../slots/inverse_of.md) | 0..1 <br/> [Inverse](../classes/Inverse.md) | Used to specify a class-slot tuple that is the inverse of the derived/target ... | direct |
@@ -423,6 +426,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
   populated_from:
     name: populated_from
@@ -540,6 +544,19 @@ attributes:
     domain_of:
     - SlotDerivation
     range: Any
+  mapped_by:
+    name: mapped_by
+    description: 'Experimental. The name of a mapping set that maps the source value
+      to the target value, or a list of them applied in order, each to the result
+      of the one before. Applied when value_mappings and expression_mappings have
+      no entry for the value. A value with no mapping is unmapped: it takes value_if_unmapped,
+      or comes out null.'
+    from_schema: https://w3id.org/linkml/transformer
+    rank: 1000
+    domain_of:
+    - SlotDerivation
+    range: string
+    multivalued: true
   range:
     name: range
     description: The range (value type) to assign to the derived target slot, overriding
@@ -684,6 +701,7 @@ attributes:
     - SlotDerivation
     - EnumDerivation
     - PermissibleValueDerivation
+    - MappingSet
     - Agent
     required: true
   populated_from:
@@ -812,6 +830,20 @@ attributes:
     domain_of:
     - SlotDerivation
     range: Any
+  mapped_by:
+    name: mapped_by
+    description: 'Experimental. The name of a mapping set that maps the source value
+      to the target value, or a list of them applied in order, each to the result
+      of the one before. Applied when value_mappings and expression_mappings have
+      no entry for the value. A value with no mapping is unmapped: it takes value_if_unmapped,
+      or comes out null.'
+    from_schema: https://w3id.org/linkml/transformer
+    rank: 1000
+    owner: SlotDerivation
+    domain_of:
+    - SlotDerivation
+    range: string
+    multivalued: true
   range:
     name: range
     description: The range (value type) to assign to the derived target slot, overriding
@@ -985,10 +1017,12 @@ attributes:
     inlined: false
   value_mappings:
     name: value_mappings
-    description: A mapping table that is applied directly to mappings, in order of
+    description: 'A mapping table that is applied directly to mappings, in order of
       precedence. Keys should always be quoted in YAML to prevent type coercion —
       unquoted true/false become booleans and bare numbers become integers, which
-      will not match the stringified source value used for lookup.
+      will not match the stringified source value used for lookup. A slot''s mappings
+      take precedence over an enum derivation for the source slot''s enum: the mapped
+      value is not passed through that derivation.'
     from_schema: https://w3id.org/linkml/transformer
     rank: 1000
     owner: SlotDerivation

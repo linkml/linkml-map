@@ -197,6 +197,7 @@ class TransformationSpecification(SpecificationComponent):
                        'ObjectDerivation',
                        'SlotDerivation']} })
     enum_derivations: Optional[dict[str, EnumDerivation]] = Field(default_factory=dict, description="""Instructions on how to derive a set of enums in the target schema""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification']} })
+    mapping_sets: Optional[dict[str, MappingSet]] = Field(default_factory=dict, description="""Experimental. Named mapping tables read from SSSOM/TSV files, which a slot derivation uses through mapped_by.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification']} })
     slot_derivations: Optional[dict[str, SlotDerivation]] = Field(default_factory=dict, description="""Instructions on how to derive a set of top level slots in the target schema""", json_schema_extra = { "linkml_meta": {'deprecated': 'Not implemented. Top-level slot derivations lack deterministic '
                        "semantics because a slot's derivation depends on the class "
                        'context in which it appears — the same slot may need different '
@@ -237,6 +238,7 @@ class SchemaReference(ConfiguredBaseModel):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     version: Optional[str] = Field(default=None, description="""Version string for the schema (e.g. semver or date-based).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification', 'SchemaReference', 'Software'],
          'slot_uri': 'schema:version'} })
@@ -257,12 +259,13 @@ class ElementDerivation(SpecificationComponent):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     copy_directives: Optional[dict[str, CopyDirective]] = Field(default_factory=dict, description="""Directives controlling which sub-elements of the source element are copied into the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification', 'ElementDerivation']} })
     overrides: Optional[Any] = Field(default=None, description="""overrides source schema slots""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     is_a: Optional[str] = Field(default=None, description="""The parent element that the derived target element inherits from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:is_a'} })
     mixins: Optional[list[str]] = Field(default_factory=list, description="""Mixin elements applied to the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:mixins'} })
-    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
+    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup. A slot's mappings take precedence over an enum derivation for the source slot's enum: the mapped value is not passed through that derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table where the values are expressions evaluated against source bindings. Looked up by the same key as value_mappings (the stringified source value). Keys should always be quoted (see value_mappings). If both value_mappings and expression_mappings are present, value_mappings takes precedence for keys that appear in both.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys are boolean expressions and the values are literal results. On enum derivations, used for scalar binning: each key is evaluated with value() bound to the incoming value, and the first truthy key's value is returned as the target permissible value. See issue #99.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys and values are expressions""", json_schema_extra = { "linkml_meta": {'deprecated': 'Deprecated: use case() with and/or operators instead (#127). '
@@ -287,6 +290,7 @@ class ClassDefault(ConfiguredBaseModel):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     mint_ids: Optional[bool] = Field(default=None, description="""Whether derivations of this class mint content-hash identifiers. Takes precedence over the specification's mint_ids; a class derivation's own mint_ids takes precedence over this.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification',
                        'ClassDefault',
@@ -329,12 +333,13 @@ class ClassDerivation(ElementDerivation):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     copy_directives: Optional[dict[str, CopyDirective]] = Field(default_factory=dict, description="""Directives controlling which sub-elements of the source element are copied into the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification', 'ElementDerivation']} })
     overrides: Optional[Any] = Field(default=None, description="""overrides source schema slots""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     is_a: Optional[str] = Field(default=None, description="""The parent element that the derived target element inherits from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:is_a'} })
     mixins: Optional[list[str]] = Field(default_factory=list, description="""Mixin elements applied to the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:mixins'} })
-    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
+    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup. A slot's mappings take precedence over an enum derivation for the source slot's enum: the mapped value is not passed through that derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table where the values are expressions evaluated against source bindings. Looked up by the same key as value_mappings (the stringified source value). Keys should always be quoted (see value_mappings). If both value_mappings and expression_mappings are present, value_mappings takes precedence for keys that appear in both.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys are boolean expressions and the values are literal results. On enum derivations, used for scalar binning: each key is evaluated with value() bound to the incoming value, and the first truthy key's value is returned as the target permissible value. See issue #99.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys and values are expressions""", json_schema_extra = { "linkml_meta": {'deprecated': 'Deprecated: use case() with and/or operators instead (#127). '
@@ -362,6 +367,7 @@ class ObjectDerivation(ElementDerivation):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     class_derivations: Optional[dict[str, ClassDerivation]] = Field(default_factory=dict, description="""Class derivations used to construct nested instances for this (deprecated) object derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification',
                        'ObjectDerivation',
@@ -370,7 +376,7 @@ class ObjectDerivation(ElementDerivation):
     overrides: Optional[Any] = Field(default=None, description="""overrides source schema slots""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     is_a: Optional[str] = Field(default=None, description="""The parent element that the derived target element inherits from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:is_a'} })
     mixins: Optional[list[str]] = Field(default_factory=list, description="""Mixin elements applied to the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:mixins'} })
-    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
+    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup. A slot's mappings take precedence over an enum derivation for the source slot's enum: the mapped value is not passed through that derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table where the values are expressions evaluated against source bindings. Looked up by the same key as value_mappings (the stringified source value). Keys should always be quoted (see value_mappings). If both value_mappings and expression_mappings are present, value_mappings takes precedence for keys that appear in both.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys are boolean expressions and the values are literal results. On enum derivations, used for scalar binning: each key is evaluated with value() bound to the incoming value, and the first truthy key's value is returned as the target permissible value. See issue #99.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys and values are expressions""", json_schema_extra = { "linkml_meta": {'deprecated': 'Deprecated: use case() with and/or operators instead (#127). '
@@ -408,6 +414,7 @@ class SlotDerivation(ElementDerivation):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     populated_from: Optional[str] = Field(default=None, description="""Source slot to derive this target slot from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClassDerivation',
                        'SlotDerivation',
@@ -438,6 +445,7 @@ class SlotDerivation(ElementDerivation):
     missing_values: Optional[list[Any]] = Field(default_factory=list, description="""Source values to treat as missing and emit as null instead of the literal value — e.g. sentinel codes like -9, 99, or 999 meaning \"not collected\". Accepts a single value or a list.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation']} })
     value_if_missing: Optional[Any] = Field(default=None, description="""The value to emit when the populated_from source value is missing: an empty cell, an absent column, or a code nulled by missing_values. It is a target value, so value_mappings and offset don't apply to it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation']} })
     value_if_unmapped: Optional[Any] = Field(default=None, description="""The value to emit when a present source value matches no key in value_mappings or expression_mappings. Without it, such a value comes out null.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation']} })
+    mapped_by: Optional[list[str]] = Field(default_factory=list, description="""Experimental. The name of a mapping set that maps the source value to the target value, or a list of them applied in order, each to the result of the one before. Applied when value_mappings and expression_mappings have no entry for the value. A value with no mapping is unmapped: it takes value_if_unmapped, or comes out null.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation']} })
     range: Optional[str] = Field(default=None, description="""The range (value type) to assign to the derived target slot, overriding the range inferred from the source.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation'], 'slot_uri': 'linkml:range'} })
     unit_conversion: Optional[UnitConversionConfiguration] = Field(default=None, description="""Configuration for converting the source value's unit of measure when deriving this slot.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation']} })
     inverse_of: Optional[Inverse] = Field(default=None, description="""Used to specify a class-slot tuple that is the inverse of the derived/target slot. This is used primarily for mapping to relational databases or formalisms that do not allow multiple values. The class representing the repeated element has a foreign key slot inserted in that 'back references' the original multivalued slot.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation']} })
@@ -457,7 +465,7 @@ class SlotDerivation(ElementDerivation):
     overrides: Optional[Any] = Field(default=None, description="""overrides source schema slots""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     is_a: Optional[str] = Field(default=None, description="""The parent element that the derived target element inherits from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:is_a'} })
     mixins: Optional[list[str]] = Field(default_factory=list, description="""Mixin elements applied to the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:mixins'} })
-    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
+    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup. A slot's mappings take precedence over an enum derivation for the source slot's enum: the mapped value is not passed through that derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table where the values are expressions evaluated against source bindings. Looked up by the same key as value_mappings (the stringified source value). Keys should always be quoted (see value_mappings). If both value_mappings and expression_mappings are present, value_mappings takes precedence for keys that appear in both.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys are boolean expressions and the values are literal results. On enum derivations, used for scalar binning: each key is evaluated with value() bound to the incoming value, and the first truthy key's value is returned as the target permissible value. See issue #99.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys and values are expressions""", json_schema_extra = { "linkml_meta": {'deprecated': 'Deprecated: use case() with and/or operators instead (#127). '
@@ -490,6 +498,7 @@ class EnumDerivation(ElementDerivation):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     populated_from: Optional[str] = Field(default=None, description="""Source enum to derive this target enum from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClassDerivation',
                        'SlotDerivation',
@@ -514,7 +523,7 @@ class EnumDerivation(ElementDerivation):
     overrides: Optional[Any] = Field(default=None, description="""overrides source schema slots""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     is_a: Optional[str] = Field(default=None, description="""The parent element that the derived target element inherits from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:is_a'} })
     mixins: Optional[list[str]] = Field(default_factory=list, description="""Mixin elements applied to the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:mixins'} })
-    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
+    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup. A slot's mappings take precedence over an enum derivation for the source slot's enum: the mapped value is not passed through that derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table where the values are expressions evaluated against source bindings. Looked up by the same key as value_mappings (the stringified source value). Keys should always be quoted (see value_mappings). If both value_mappings and expression_mappings are present, value_mappings takes precedence for keys that appear in both.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys are boolean expressions and the values are literal results. On enum derivations, used for scalar binning: each key is evaluated with value() bound to the incoming value, and the first truthy key's value is returned as the target permissible value. See issue #99.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys and values are expressions""", json_schema_extra = { "linkml_meta": {'deprecated': 'Deprecated: use case() with and/or operators instead (#127). '
@@ -541,6 +550,7 @@ class PermissibleValueDerivation(ElementDerivation):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     expr: Optional[str] = Field(default=None, description="""An expression evaluated on the source object to derive this permissible value. Should be specified using the LinkML expression language.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation',
                        'EnumDerivation',
@@ -563,7 +573,7 @@ class PermissibleValueDerivation(ElementDerivation):
     overrides: Optional[Any] = Field(default=None, description="""overrides source schema slots""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     is_a: Optional[str] = Field(default=None, description="""The parent element that the derived target element inherits from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:is_a'} })
     mixins: Optional[list[str]] = Field(default_factory=list, description="""Mixin elements applied to the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:mixins'} })
-    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
+    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup. A slot's mappings take precedence over an enum derivation for the source slot's enum: the mapped value is not passed through that derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table where the values are expressions evaluated against source bindings. Looked up by the same key as value_mappings (the stringified source value). Keys should always be quoted (see value_mappings). If both value_mappings and expression_mappings are present, value_mappings takes precedence for keys that appear in both.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys are boolean expressions and the values are literal results. On enum derivations, used for scalar binning: each key is evaluated with value() bound to the incoming value, and the first truthy key's value is returned as the target permissible value. See issue #99.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys and values are expressions""", json_schema_extra = { "linkml_meta": {'deprecated': 'Deprecated: use case() with and/or operators instead (#127). '
@@ -588,12 +598,13 @@ class PrefixDerivation(ElementDerivation):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent']} })
     copy_directives: Optional[dict[str, CopyDirective]] = Field(default_factory=dict, description="""Directives controlling which sub-elements of the source element are copied into the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TransformationSpecification', 'ElementDerivation']} })
     overrides: Optional[Any] = Field(default=None, description="""overrides source schema slots""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     is_a: Optional[str] = Field(default=None, description="""The parent element that the derived target element inherits from.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:is_a'} })
     mixins: Optional[list[str]] = Field(default_factory=list, description="""Mixin elements applied to the derived target element.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation'], 'slot_uri': 'linkml:mixins'} })
-    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
+    value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table that is applied directly to mappings, in order of precedence. Keys should always be quoted in YAML to prevent type coercion — unquoted true/false become booleans and bare numbers become integers, which will not match the stringified source value used for lookup. A slot's mappings take precedence over an enum derivation for the source slot's enum: the mapped value is not passed through that derivation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table where the values are expressions evaluated against source bindings. Looked up by the same key as value_mappings (the stringified source value). Keys should always be quoted (see value_mappings). If both value_mappings and expression_mappings are present, value_mappings takes precedence for keys that appear in both.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_value_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys are boolean expressions and the values are literal results. On enum derivations, used for scalar binning: each key is evaluated with value() bound to the incoming value, and the first truthy key's value is returned as the target permissible value. See issue #99.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ElementDerivation']} })
     expression_to_expression_mappings: Optional[dict[str, KeyVal]] = Field(default_factory=dict, description="""A mapping table in which the keys and values are expressions""", json_schema_extra = { "linkml_meta": {'deprecated': 'Deprecated: use case() with and/or operators instead (#127). '
@@ -717,6 +728,28 @@ class KeyVal(ConfiguredBaseModel):
     value: Optional[Any] = Field(default=None, description="""The value associated with the key.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SlotDerivation', 'KeyVal']} })
 
 
+class MappingSet(ConfiguredBaseModel):
+    """
+    Experimental. A mapping table read from an SSSOM/TSV file. Each mapping relates a subject to an object, and a slot derivation that names the set in mapped_by turns a source value matching a subject into its object.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/linkml/transformer'})
+
+    name: str = Field(default=..., description="""The name slot derivations refer to the mapping set by.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SchemaReference',
+                       'ElementDerivation',
+                       'ClassDefault',
+                       'ObjectDerivation',
+                       'SlotDerivation',
+                       'EnumDerivation',
+                       'PermissibleValueDerivation',
+                       'MappingSet',
+                       'Agent']} })
+    path: str = Field(default=..., description="""Path to the SSSOM/TSV file, with its metadata block embedded. A relative path is resolved against the directory of the specification file that declares the mapping set.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MappingSet']} })
+    predicates: Optional[list[str]] = Field(default_factory=list, description="""The mapping predicates to accept, as CURIEs, in order of preference. Defaults to skos:exactMatch only. They are stated in the direction of use, from the source value to the target value, whether or not the set is inverted. When a source value has mappings under several of them, only those under the most preferred are used.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MappingSet']} })
+    invert: Optional[bool] = Field(default=None, description="""Read the file in reverse: a source value matches a mapping's object and yields its subject. A predicate is replaced by its inverse, so a skos:narrowMatch in the file is used as a skos:broadMatch.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MappingSet']} })
+    source_prefix: Optional[str] = Field(default=None, description="""A CURIE prefix added to a source value before it is looked up, for source data that holds bare codes such as 410.9 where the file has ICD9CM:410.9.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MappingSet']} })
+    target_prefix: Optional[str] = Field(default=None, description="""A CURIE prefix removed from a mapped value, for a target that holds bare codes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MappingSet']} })
+
+
 class Agent(ConfiguredBaseModel):
     """
     An entity that can create or contribute to a digital object, such as an author or creator.
@@ -731,6 +764,7 @@ class Agent(ConfiguredBaseModel):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent'],
          'slot_uri': 'schema:name'} })
     type: Literal["Agent"] = Field(default="Agent", description="""Type of the agent""", json_schema_extra = { "linkml_meta": {'designates_type': True, 'domain_of': ['Agent']} })
@@ -752,6 +786,7 @@ class Person(Agent):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent'],
          'slot_uri': 'schema:name'} })
     type: Literal["Person"] = Field(default="Person", description="""Type of the agent""", json_schema_extra = { "linkml_meta": {'designates_type': True, 'domain_of': ['Agent']} })
@@ -773,6 +808,7 @@ class Organization(Agent):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent'],
          'slot_uri': 'schema:name'} })
     type: Literal["Organization"] = Field(default="Organization", description="""Type of the agent""", json_schema_extra = { "linkml_meta": {'designates_type': True, 'domain_of': ['Agent']} })
@@ -794,6 +830,7 @@ class Software(Agent):
                        'SlotDerivation',
                        'EnumDerivation',
                        'PermissibleValueDerivation',
+                       'MappingSet',
                        'Agent'],
          'slot_uri': 'schema:name'} })
     type: Literal["Software"] = Field(default="Software", description="""Type of the agent""", json_schema_extra = { "linkml_meta": {'designates_type': True, 'domain_of': ['Agent']} })
@@ -842,6 +879,7 @@ AggregationOperation.model_rebuild()
 GroupingOperation.model_rebuild()
 PivotOperation.model_rebuild()
 KeyVal.model_rebuild()
+MappingSet.model_rebuild()
 Agent.model_rebuild()
 Person.model_rebuild()
 Organization.model_rebuild()

@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import logging
+from collections import Counter
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -35,6 +36,7 @@ from linkml_map.utils.dynamic_object import DynObj, dynamic_object
 from linkml_map.utils.eval_utils import _uuid5, eval_expr_with_mapping
 from linkml_map.utils.fk_utils import FKResolution, resolve_fk_path
 from linkml_map.utils.join_utils import join_keys
+from linkml_map.utils.mapping_set import map_through
 from linkml_map.utils.serialization import dump_yaml, dumps_json
 
 DICT_OBJ = dict[str, Any]
@@ -595,6 +597,8 @@ class ObjectTransformer(Transformer):
         """
         v = None
         source_class_slot = None
+        # A mapping result or a fill is already a target value, so the source range doesn't apply to it.
+        is_target_value = False
         if slot_derivation.value is not None:
             v = slot_derivation.value
         elif slot_derivation.unit_conversion:
@@ -641,16 +645,21 @@ class ObjectTransformer(Transformer):
             # The fill is a target value: it replaces v after the offset, which skips None.
             fill = slot_derivation.value_if_missing if v is None else None
 
-            if (slot_derivation.value_mappings or slot_derivation.expression_mappings) and v is not None:
+            has_mappings = (
+                slot_derivation.value_mappings or slot_derivation.expression_mappings or slot_derivation.mapped_by
+            )
+            if has_mappings and v is not None:
                 v = self._apply_mappings(slot_derivation, v, bindings, functions=expr_functions)
                 if v is _UNMAPPED:
                     v, fill = None, slot_derivation.value_if_unmapped
+                else:
+                    is_target_value = True
 
             if slot_derivation.offset and v is not None:
                 v = self._apply_offset(v, slot_derivation, context.source_obj)
 
-            if v is None:
-                v = fill
+            if v is None and fill is not None:
+                v, is_target_value = fill, True
 
             logger.debug(
                 f"Pop slot {slot_derivation.name} => {v} using {slot_derivation.populated_from} // {context.source_obj}"
@@ -672,7 +681,8 @@ class ObjectTransformer(Transformer):
 
         if source_class_slot and v is not None and not slot_derivation.hide:
             target_range = slot_derivation.range
-            v = self._map_value_by_range(v, source_class_slot, target_range, context.source_obj)
+            if not is_target_value:
+                v = self._map_value_by_range(v, source_class_slot, target_range, context.source_obj)
             v = self._coerce_cardinality(v, slot_derivation, context.class_deriv)
             v = self._coerce_datatype(
                 v, target_range or self._target_slot_datatype(context.class_deriv.name, slot_derivation.name)
@@ -777,11 +787,11 @@ class ObjectTransformer(Transformer):
         bindings: Bindings,
         functions: dict[str, Any] | None = None,
     ) -> Any:
-        """Look up a value in value_mappings then expression_mappings.
+        """Look up a value in value_mappings, then expression_mappings, then the mapped_by mapping sets.
 
         Checks ``value_mappings`` first (literal result). On miss, falls through
-        to ``expression_mappings`` (evaluated against *bindings*). Returns
-        ``_UNMAPPED`` if neither table contains the key.
+        to ``expression_mappings`` (evaluated against *bindings*), then to the
+        mapping sets. Returns ``_UNMAPPED`` if none of them has the value.
         """
         str_v = str(v)
         vm_hit = slot_derivation.value_mappings.get(str_v) if slot_derivation.value_mappings else None
@@ -791,7 +801,34 @@ class ObjectTransformer(Transformer):
             em_hit = slot_derivation.expression_mappings.get(str_v)
             if em_hit is not None:
                 return self._eval_expr(em_hit.value, bindings, functions=functions)
+        if slot_derivation.mapped_by:
+            return self._map_by_sets(tuple(slot_derivation.mapped_by), v)
         return _UNMAPPED
+
+    def _map_by_sets(self, names: tuple[str, ...], v: Any) -> Any:
+        """Map a value, or each value of a list, through the mapping sets *names* in turn.
+
+        Returns the one target value, a list when there are several, or ``_UNMAPPED``
+        when there is none. Each value looked up is counted, for the end-of-run report.
+        """
+        all_tables = self.mapping_tables()
+        unknown = [name for name in names if name not in all_tables]
+        if unknown:
+            msg = f"mapped_by names {', '.join(unknown)}, which is not in mapping_sets"
+            raise ValueError(msg)
+        tables = [all_tables[name] for name in names]
+        counts = self.mapping_counts.setdefault(names, [0, 0])
+        mapped: list[str] = []
+        for value in v if isinstance(v, list) else [v]:
+            counts[0] += 1
+            targets = map_through(tables, value)
+            if not targets:
+                counts[1] += 1
+                self.unmapped_values.setdefault(names, Counter())[str(value)] += 1
+            mapped.extend(t for t in targets if t not in mapped)
+        if not mapped:
+            return _UNMAPPED
+        return mapped[0] if len(mapped) == 1 else mapped
 
     def _perform_fk_resolution(
         self,

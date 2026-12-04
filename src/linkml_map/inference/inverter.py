@@ -11,11 +11,13 @@ from linkml_map.datamodel.transformer_model import (
     ClassDerivation,
     CollectionType,
     EnumDerivation,
+    MappingSet,
     PermissibleValueDerivation,
     SlotDerivation,
     TransformationSpecification,
     UnitConversionConfiguration,
 )
+from linkml_map.utils.mapping_set import DEFAULT_PREDICATES, INVERSE_PREDICATES
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +58,33 @@ class TransformationSpecificationInverter:
         for ed in spec.enum_derivations.values():
             inverted_ed = self.invert_enum_derivation(ed, spec)
             inverted_spec.enum_derivations[inverted_ed.name] = inverted_ed
+        for ms in (spec.mapping_sets or {}).values():
+            inverted_spec.mapping_sets[ms.name] = self.invert_mapping_set(ms)
         return inverted_spec
+
+    def invert_mapping_set(self, ms: MappingSet) -> MappingSet:
+        """
+        Invert a mapping set, so it maps target values back to source values.
+
+        The file is read the other way, each accepted predicate becomes its inverse,
+        and the source and target prefixes swap.
+
+        :param ms:
+        :return:
+        """
+        predicates = ms.predicates or list(DEFAULT_PREDICATES)
+        unknown = [p for p in predicates if p not in INVERSE_PREDICATES]
+        if unknown:
+            msg = f"Cannot invert mapping set {ms.name}: {', '.join(unknown)} has no known inverse"
+            raise NonInvertibleSpecificationError(msg)
+        return MappingSet(
+            name=ms.name,
+            path=ms.path,
+            predicates=[INVERSE_PREDICATES[p] for p in predicates],
+            invert=not ms.invert,
+            source_prefix=ms.target_prefix,
+            target_prefix=ms.source_prefix,
+        )
 
     def invert_class_derivation(self, cd: ClassDerivation, spec: TransformationSpecification) -> ClassDerivation:
         """
@@ -135,6 +163,8 @@ class TransformationSpecificationInverter:
             # use defaults. TODO: decide on semantics of defaults
             populated_from = sd.name
         inverted_sd = SlotDerivation(name=populated_from, populated_from=sd.name)
+        if sd.mapped_by:
+            inverted_sd.mapped_by = list(reversed(sd.mapped_by))
         source_cls_name = cd.populated_from
         if (source_cls_name is None or source_cls_name in self.source_schemaview.all_classes()) and sd.populated_from:
             source_slot = self.source_schemaview.induced_slot(sd.populated_from, source_cls_name)

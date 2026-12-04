@@ -160,6 +160,82 @@ A filter can read joined tables like any expression (`{people.cohort} == "origin
 On a nested class derivation it decides whether the row contributes that object: a
 rejected row adds nothing to a multivalued slot and leaves a single-valued one empty.
 
+## Mapping Values with SSSOM Files
+
+!!! warning "Experimental"
+    Mapping sets cover the core of the SSSOM standard and may change as they meet real files.
+
+A slot's `value_mappings` holds a mapping table in the spec. When the table is a published
+or shared mapping between two vocabularies, keep it as an
+[SSSOM](https://mapping-commons.github.io/sssom/) file and name it in the spec instead.
+Declare the file once under `mapping_sets`, then point a slot at it with `mapped_by`:
+
+```yaml
+mapping_sets:
+  icd9_to_icd10:
+    path: mappings/icd9-icd10.sssom.tsv
+
+class_derivations:
+  Death:
+    populated_from: deaths
+    slot_derivations:
+      cause:
+        populated_from: code
+        mapped_by: icd9_to_icd10
+        value_if_unmapped: ICD10:R99
+```
+
+A source value that matches a mapping's `subject_id` comes out as its `object_id`. A value
+with no mapping is unmapped, as with `value_mappings`: it takes `value_if_unmapped`, or
+comes out null. If the slot also has `value_mappings`, they are tried first, so a slot can
+override the file for a few values.
+
+The file is SSSOM/TSV with its metadata block embedded. A relative `path` is resolved
+against the directory of the spec file that declares the mapping set, so the mapping files
+can live beside the specs. A mapping whose `predicate_modifier` is `Not`, or whose object is
+`sssom:NoTermFound`, is not a mapping.
+
+A mapping set takes these options:
+
+| Option | Meaning |
+|---|---|
+| `predicates` | The predicates to accept, in order of preference. Defaults to `skos:exactMatch` only. When a value has mappings under several, only those under the first it has are used. |
+| `invert` | Read the file the other way, from `object_id` to `subject_id`. |
+| `source_prefix` | A prefix added to the source value before the lookup, for data that holds `410.9` where the file has `ICD9CM:410.9`. |
+| `target_prefix` | A prefix removed from the mapped value, for a target that holds bare codes. |
+
+```yaml
+mapping_sets:
+  icd10_to_icd9:
+    path: mappings/icd9-icd10.sssom.tsv
+    invert: true
+    predicates: [skos:exactMatch, skos:broadMatch]
+    target_prefix: ICD9CM
+```
+
+`predicates` are stated in the direction the set is used, from source value to target
+value. Accepting `skos:broadMatch` means a value may map to a broader one, whether or not
+the set is inverted: on an inverted set, a `skos:narrowMatch` in the file is what counts as
+a broad match.
+
+When a value has more than one mapping, a multivalued target slot gets all of them. A
+single-valued slot can't hold them, so the row is an error. `validate-spec` warns about a
+mapping set that can do this to a single-valued slot.
+
+`mapped_by` also takes a list of mapping sets, applied in order, each to the result of the
+one before:
+
+```yaml
+cause_group:
+  populated_from: code
+  mapped_by: [icd9_to_icd10, icd10_to_group]
+```
+
+A value that has no mapping at any step is unmapped.
+
+When a run ends, `map-data` logs how many values each `mapped_by` left unmapped, and the
+most frequent of them.
+
 ## Working with Auto-Generated Schemas
 
 When working with schemas auto-generated from tabular data (e.g., via [schema-automator](https://github.com/linkml/schema-automator)),

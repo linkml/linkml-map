@@ -25,6 +25,14 @@ classes:
         range: integer
       years:
         range: integer
+      coded:
+        range: SrcEnum
+enums:
+  SrcEnum:
+    permissible_values:
+      a:
+      b:
+      x:
 """
 
 TARGET = """\
@@ -44,6 +52,8 @@ classes:
         range: StatusEnum
       years:
         range: integer
+      coded:
+        range: StatusEnum
 enums:
   StatusEnum:
     permissible_values:
@@ -124,6 +134,40 @@ def test_fill_skips_offset(fill, years):
     """The fill is a target value, so an offset isn't added to it."""
     tr = _transformer({}, years={**fill, "offset": {"offset_value": 365, "offset_field": "status"}})
     assert tr.map_object({"pid": "P1", "status": 1, "years": years}, source_type="answers")["years"] == 0
+
+
+@pytest.mark.parametrize(
+    ("coded", "value", "expected"),
+    [
+        ({"value_mappings": {"x": "UNKNOWN"}}, "x", "UNKNOWN"),
+        ({"value_mappings": {"x": "PRESENT"}, "value_if_unmapped": "UNKNOWN"}, "b", "UNKNOWN"),
+        ({"value_if_missing": "UNKNOWN"}, None, "UNKNOWN"),
+        ({"value_if_missing": "UNKNOWN"}, "b", "ABSENT"),
+    ],
+)
+def test_mapped_and_filled_values_skip_the_source_enum_derivation(coded, value, expected):
+    """A mapping result or a fill is a target value; only a source value goes through the enum derivation."""
+    spec = {
+        "class_derivations": {
+            "Condition": {
+                "populated_from": "answers",
+                "slot_derivations": {"pid": {"populated_from": "pid"}, "coded": {"populated_from": "coded", **coded}},
+            }
+        },
+        "enum_derivations": {
+            "StatusEnum": {
+                "populated_from": "SrcEnum",
+                "permissible_value_derivations": {
+                    "PRESENT": {"populated_from": "a"},
+                    "ABSENT": {"populated_from": "b"},
+                },
+            }
+        },
+    }
+    tr = ObjectTransformer(
+        specification=spec, source_schemaview=SchemaView(SOURCE), target_schemaview=SchemaView(TARGET)
+    )
+    assert tr.map_object({"pid": "P1", "coded": value}, source_type="answers")["coded"] == expected
 
 
 def test_without_fills_behaviour_is_unchanged():

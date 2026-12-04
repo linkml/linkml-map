@@ -182,6 +182,13 @@ classes:
         range: EnumDerivation
         multivalued: true
         inlined: true
+      mapping_sets:
+        description: >-
+          Experimental. Named mapping tables read from SSSOM/TSV files, which a
+          slot derivation uses through mapped_by.
+        range: MappingSet
+        multivalued: true
+        inlined: true
       slot_derivations:
         description: >-
           Instructions on how to derive a set of top level slots in the target schema
@@ -257,7 +264,9 @@ classes:
           A mapping table that is applied directly to mappings, in order of precedence.
           Keys should always be quoted in YAML to prevent type coercion — unquoted
           true/false become booleans and bare numbers become integers, which will not
-          match the stringified source value used for lookup.
+          match the stringified source value used for lookup. A slot's mappings take
+          precedence over an enum derivation for the source slot's enum: the mapped
+          value is not passed through that derivation.
       expression_mappings:
         range: KeyVal
         multivalued: true
@@ -484,6 +493,15 @@ classes:
           The value to emit when a present source value matches no key in
           value_mappings or expression_mappings. Without it, such a value comes
           out null.
+      mapped_by:
+        range: string
+        multivalued: true
+        description: >-
+          Experimental. The name of a mapping set that maps the source value to the
+          target value, or a list of them applied in order, each to the result of
+          the one before. Applied when value_mappings and expression_mappings have no
+          entry for the value. A value with no mapping is unmapped: it takes
+          value_if_unmapped, or comes out null.
       range:
         description: >-
           The range (value type) to assign to the derived target slot,
@@ -833,6 +851,45 @@ classes:
       value:
         description: The value associated with the key.
         range: Any
+
+  MappingSet:
+    description: >-
+      Experimental. A mapping table read from an SSSOM/TSV file. Each mapping
+      relates a subject to an object, and a slot derivation that names the set
+      in mapped_by turns a source value matching a subject into its object.
+    attributes:
+      name:
+        key: true
+        description: The name slot derivations refer to the mapping set by.
+      path:
+        required: true
+        description: >-
+          Path to the SSSOM/TSV file, with its metadata block embedded. A relative
+          path is resolved against the directory of the specification file that
+          declares the mapping set.
+      predicates:
+        range: string
+        multivalued: true
+        description: >-
+          The mapping predicates to accept, as CURIEs, in order of preference.
+          Defaults to skos:exactMatch only. They are stated in the direction of use,
+          from the source value to the target value, whether or not the set is
+          inverted. When a source value has mappings under several of them, only
+          those under the most preferred are used.
+      invert:
+        range: boolean
+        description: >-
+          Read the file in reverse: a source value matches a mapping's object and
+          yields its subject. A predicate is replaced by its inverse, so a
+          skos:narrowMatch in the file is used as a skos:broadMatch.
+      source_prefix:
+        description: >-
+          A CURIE prefix added to a source value before it is looked up, for source
+          data that holds bare codes such as 410.9 where the file has ICD9CM:410.9.
+      target_prefix:
+        description: >-
+          A CURIE prefix removed from a mapped value, for a target that holds bare
+          codes.
 
   # Aligned with fair_mappings_schema:Agent
   Agent:
