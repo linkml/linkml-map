@@ -575,10 +575,12 @@ attributes:
     inlined: false
   value_mappings:
     name: value_mappings
-    description: A mapping table that is applied directly to mappings, in order of
+    description: 'A mapping table that is applied directly to mappings, in order of
       precedence. Keys should always be quoted in YAML to prevent type coercion —
       unquoted true/false become booleans and bare numbers become integers, which
-      will not match the stringified source value used for lookup.
+      will not match the stringified source value used for lookup. A slot''s mappings
+      take precedence over an enum derivation for the source slot''s enum: the mapped
+      value is not passed through that derivation.'
     from_schema: https://w3id.org/linkml/transformer
     rank: 1000
     owner: ClassDerivation
