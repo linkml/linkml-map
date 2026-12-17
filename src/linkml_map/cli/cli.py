@@ -694,6 +694,13 @@ def invert(
 @click.option("--strict", is_flag=True, help="Treat warnings as errors.")
 @click.option("--no-warnings", is_flag=True, help="Suppress warning output.")
 @click.option(
+    "-v",
+    "--verbose",
+    is_flag=True,
+    default=False,
+    help="Also print info-severity messages, such as implicit joins the runtime will synthesize.",
+)
+@click.option(
     "--list-entities",
     is_flag=True,
     default=False,
@@ -707,6 +714,7 @@ def validate_spec_cmd(
     target_schema: str | None = None,
     strict: bool = False,
     no_warnings: bool = False,
+    verbose: bool = False,
     entity: str | None = None,
     merge: bool = False,
     emit_spec: str | None = None,
@@ -720,7 +728,8 @@ def validate_spec_cmd(
     Schemas are auto-detected from the spec's source_schema/target_schema
     fields when not provided explicitly.
 
-    Exits with code 1 if any file has validation errors.
+    Exits with code 1 if any file has validation errors. Info messages never
+    affect the exit code; they are printed only with --verbose.
 
     Example:
 
@@ -729,6 +738,8 @@ def validate_spec_cmd(
         linkml-map validate-spec --source-schema src.yaml --target-schema tgt.yaml spec.yaml
 
         linkml-map validate-spec specs/*.yaml
+
+        linkml-map validate-spec --verbose --source-schema src.yaml spec.yaml
 
         linkml-map validate-spec --merge --entity Person --emit-spec resolved.yaml specs/
 
@@ -751,6 +762,7 @@ def validate_spec_cmd(
             target_schema=target_schema,
             strict=strict,
             no_warnings=no_warnings,
+            verbose=verbose,
         )
     else:
         if entity or emit_spec:
@@ -762,6 +774,7 @@ def validate_spec_cmd(
             target_schema=target_schema,
             strict=strict,
             no_warnings=no_warnings,
+            verbose=verbose,
         )
 
 
@@ -772,6 +785,7 @@ def _validate_spec_individual(
     target_schema: str | None = None,
     strict: bool = False,
     no_warnings: bool = False,
+    verbose: bool = False,
 ) -> None:
     """Validate each spec file independently.
 
@@ -796,19 +810,14 @@ def _validate_spec_individual(
         )
         errors = [m for m in messages if m.severity == "error"]
         warnings = [m for m in messages if m.severity == "warning"]
+        infos = [m for m in messages if m.severity == "info"]
 
-        if errors:
-            has_errors = True
+        has_errors = has_errors or bool(errors)
+        has_warnings = has_warnings or bool(warnings)
+        shown = errors + ([] if no_warnings else warnings) + (infos if verbose else [])
+        if shown:
             click.echo(f"{path}:", err=True)
-            for msg in errors:
-                click.echo(f"  {msg}", err=True)
-
-        if warnings:
-            has_warnings = True
-        if warnings and not no_warnings:
-            if not errors:
-                click.echo(f"{path}:", err=True)
-            for msg in warnings:
+            for msg in shown:
                 click.echo(f"  {msg}", err=True)
 
         if not errors and not warnings:
@@ -846,6 +855,7 @@ def _validate_spec_merged(
     target_schema: str | None = None,
     strict: bool = False,
     no_warnings: bool = False,
+    verbose: bool = False,
 ) -> None:
     """Merge spec files, validate the result, optionally emit."""
     from linkml_map.validator import validate_spec
@@ -886,6 +896,12 @@ def _validate_spec_merged(
     if warnings and not no_warnings:
         click.echo("Merged spec validation warnings:", err=True)
         for msg in warnings:
+            click.echo(f"  {msg}", err=True)
+
+    infos = [m for m in messages if m.severity == "info"]
+    if infos and verbose:
+        click.echo("Merged spec validation info:", err=True)
+        for msg in infos:
             click.echo(f"  {msg}", err=True)
 
     if errors:
