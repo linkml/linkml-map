@@ -190,3 +190,76 @@ def test_validate_spec_no_warnings(runner: CliRunner, tmp_path) -> None:
     )
     assert "bogus_slot" not in result.stderr
     assert result.exit_code == 0
+
+
+# ---------------------------------------------------------------------------
+# Info-severity messages (--verbose)
+# ---------------------------------------------------------------------------
+
+JOINABLE_SCHEMA = """\
+id: https://example.org/joinable
+name: joinable
+prefixes:
+  linkml: https://w3id.org/linkml/
+default_prefix: joinable
+default_range: string
+imports:
+  - linkml:types
+classes:
+  Measurement:
+    attributes:
+      id:
+        identifier: true
+      subject_id:
+      method:
+  Reading:
+    attributes:
+      id:
+        identifier: true
+      subject_id:
+      score:
+        range: float
+"""
+
+# The nested derivation reads Reading under a Measurement parent with no
+# explicit join, so the validator emits an info about the implicit join.
+IMPLICIT_JOIN_SPEC = """\
+class_derivations:
+  Outer:
+    populated_from: Measurement
+    slot_derivations:
+      observation:
+        class_derivations:
+          Inner:
+            populated_from: Reading
+            slot_derivations:
+              score:
+"""
+
+
+@pytest.mark.parametrize("merge", [False, True])
+@pytest.mark.parametrize("verbose_flag", [None, "-v", "--verbose"])
+@pytest.mark.parametrize("strict", [False, True])
+def test_validate_spec_info_messages_only_with_verbose(
+    runner: CliRunner, tmp_path, merge: bool, verbose_flag: str | None, strict: bool
+) -> None:
+    """Info messages are printed only with --verbose and never change the exit code."""
+    schema = tmp_path / "joinable.yaml"
+    schema.write_text(JOINABLE_SCHEMA)
+    spec = tmp_path / "implicit_join.transform.yaml"
+    spec.write_text(IMPLICIT_JOIN_SPEC)
+    args = ["validate-spec", "--source-schema", str(schema)]
+    if merge:
+        args.append("--merge")
+    if strict:
+        args.append("--strict")
+    if verbose_flag:
+        args.append(verbose_flag)
+    result = runner.invoke(main, [*args, str(spec)])
+    assert result.exit_code == 0, f"stderr: {result.stderr}"
+    assert result.output.strip().endswith("ok")
+    if verbose_flag:
+        assert "[info]" in result.stderr
+        assert "implicit join will be synthesized on column 'subject_id'" in result.stderr
+    else:
+        assert "[info]" not in result.stderr

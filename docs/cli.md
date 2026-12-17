@@ -184,7 +184,9 @@ linkml-map validate-spec \
   transform/personinfo-to-agent.transform.yaml
 ```
 
-Use `--strict` to treat warnings as errors. Supports validating multiple files or directories of specs in a single call; add `--merge` to validate them as one merged spec, as `map-data` would run them.
+Use `--strict` to treat warnings as errors. Some checks also produce info messages, such as
+an implicit join that `map-data` will synthesize for a nested derivation; `-v`/`--verbose`
+prints them. They never change the exit code. Supports validating multiple files or directories of specs in a single call; add `--merge` to validate them as one merged spec, as `map-data` would run them.
 
 ## compile
 
