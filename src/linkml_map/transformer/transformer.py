@@ -580,14 +580,17 @@ class Transformer(ABC):
             return list(collection.values())
         return list(collection)
 
-    def _get_class_derivation(self, target_class_name: str) -> ClassDerivation:
-        spec = self.derived_specification
-        matching_tgt_class_derivs = [
+    def _class_derivations_from(self, source_class_name: str) -> list[ClassDerivation]:
+        """Return the class derivations that read objects of *source_class_name*."""
+        return [
             deriv
-            for deriv in spec.class_derivations
-            if deriv.populated_from == target_class_name
-            or (not deriv.populated_from and target_class_name == deriv.name)
+            for deriv in self.derived_specification.class_derivations
+            if deriv.populated_from == source_class_name
+            or (not deriv.populated_from and source_class_name == deriv.name)
         ]
+
+    def _get_class_derivation(self, target_class_name: str) -> ClassDerivation:
+        matching_tgt_class_derivs = self._class_derivations_from(target_class_name)
         logger.debug(f"Target class derivations={matching_tgt_class_derivs}")
         if len(matching_tgt_class_derivs) != 1:
             msg = f"Could not find class derivation for {target_class_name} (results={len(matching_tgt_class_derivs)})"
@@ -668,7 +671,8 @@ class Transformer(ABC):
         if slot_derivation.stringification and slot_derivation.stringification.reversed:
             return True
         sv = self.target_schemaview
-        if sv:
+        # A hidden slot has no target slot to take the cardinality from.
+        if sv and not slot_derivation.hide:
             slot = sv.induced_slot(slot_derivation.name, class_derivation.name)
             if slot.multivalued:
                 return True
@@ -681,7 +685,7 @@ class Transformer(ABC):
         if slot_derivation.stringification and not slot_derivation.stringification.reversed:
             return True
         sv = self.target_schemaview
-        if sv:
+        if sv and not slot_derivation.hide:
             slot = sv.induced_slot(slot_derivation.name, class_derivation.name)
             if not slot.multivalued:
                 return True
@@ -749,7 +753,9 @@ class Transformer(ABC):
             sv = self.target_schemaview
             index = None
             if sv is not None:
-                slot_range = slot_derivation.range or sv.induced_slot(slot_derivation.name, class_name).range
+                slot_range = slot_derivation.range
+                if slot_range is None and not slot_derivation.hide:
+                    slot_range = sv.induced_slot(slot_derivation.name, class_name).range
                 if slot_range in sv.all_enums():
                     index = enum_index(sv, slot_range)
             self._target_enum_cache[key] = index
