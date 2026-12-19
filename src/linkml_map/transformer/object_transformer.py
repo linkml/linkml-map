@@ -682,24 +682,44 @@ class ObjectTransformer(Transformer):
                 )
             v = self._nullify_missing_values(v, slot_derivation)
 
-        if source_class_slot and v is not None and not slot_derivation.hide:
+        # A hidden slot gets the same treatment as a visible one; it is only left out of the output.
+        if source_class_slot and v is not None:
             target_range = slot_derivation.range
-            if not is_target_value:
+            if not is_target_value and not self._keeps_source_objects(slot_derivation, source_class_slot):
                 v = self._map_value_by_range(v, source_class_slot, target_range, context.source_obj)
             v = self._coerce_cardinality(v, slot_derivation, context.class_deriv)
-            v = self._coerce_datatype(
-                v, target_range or self._target_slot_datatype(context.class_deriv.name, slot_derivation.name)
-            )
+            v = self._coerce_datatype(v, target_range or self._target_datatype(context.class_deriv, slot_derivation))
             v = self._resolve_enum_value(v, self._target_enum_index(context.class_deriv.name, slot_derivation))
             v = self._reshape_collection(v, slot_derivation, source_class_slot)
-        elif (slot_derivation.value is not None or slot_derivation.expr) and v is not None and not slot_derivation.hide:
+        elif (slot_derivation.value is not None or slot_derivation.expr) and v is not None:
             v = self._coerce_cardinality(v, slot_derivation, context.class_deriv)
             v = self._coerce_datatype(
-                v,
-                slot_derivation.range or self._target_slot_datatype(context.class_deriv.name, slot_derivation.name),
+                v, slot_derivation.range or self._target_datatype(context.class_deriv, slot_derivation)
             )
             v = self._resolve_enum_value(v, self._target_enum_index(context.class_deriv.name, slot_derivation))
         return v
+
+    def _keeps_source_objects(self, slot_derivation: SlotDerivation, source_class_slot: SlotDefinition) -> bool:
+        """Whether a hidden slot keeps its source objects because no class derivation reads them.
+
+        A visible slot can't emit untransformed source objects, so mapping them fails. A hidden
+        slot is never emitted, so expressions can read the source objects through ``slot()``.
+        """
+        source_range = source_class_slot.range
+        return (
+            bool(slot_derivation.hide)
+            and source_range in self.source_schemaview.all_classes()
+            and not self._class_derivations_from(source_range)
+        )
+
+    def _target_datatype(self, class_deriv: ClassDerivation, slot_derivation: SlotDerivation) -> str | None:
+        """Return the target schema's datatype for a derived slot, or ``None`` for a hidden slot.
+
+        A hidden slot is not part of the target class, so only its own ``range`` applies.
+        """
+        if slot_derivation.hide:
+            return None
+        return self._target_slot_datatype(class_deriv.name, slot_derivation.name)
 
     @staticmethod
     def _nullify_missing_values(value: Any, slot_derivation: SlotDerivation) -> Any:
@@ -1271,11 +1291,9 @@ class ObjectTransformer(Transformer):
     def _reshape_collection(self, v: Any, slot_derivation: SlotDerivation, source_class_slot: SlotDefinition) -> Any:
         """Reshape between list and compact-dict collection formats."""
         if slot_derivation.dictionary_key and isinstance(v, list):
-            # List to CompactDict
-            v = {v1[slot_derivation.dictionary_key]: v1 for v1 in v}
-            for v1 in v.values():
-                del v1[slot_derivation.dictionary_key]
-            return v
+            # List to CompactDict. New dicts, so source objects a hidden slot keeps are not changed.
+            key = slot_derivation.dictionary_key
+            return {v1[key]: {k: x for k, x in v1.items() if k != key} for v1 in v}
         elif (
             slot_derivation.cast_collection_as
             and slot_derivation.cast_collection_as == CollectionType.MultiValuedList
