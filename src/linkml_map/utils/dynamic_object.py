@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from linkml.generators.common.type_designators import get_accepted_type_designator_values
 from linkml_runtime import SchemaView
 from linkml_runtime.utils.formatutils import camelcase
 
@@ -16,6 +17,30 @@ class DynObj:
 
     def __getattr__(self, p: str) -> Any:
         return vars(self).get(p, None)
+
+
+def designated_class(obj: dict, sv: SchemaView, class_name: str) -> str:
+    """
+    Return the class an object says it is, given the class its slot expects.
+
+    A slot whose range is a parent class can hold an object of a subclass, which the object
+    names in the slot that has ``designates_type``.
+
+    :param obj: The object as a dict.
+    :param sv: Schema that describes the object.
+    :param class_name: Class expected at this place in the data.
+    :return: The named class if it is *class_name* or one of its descendants, otherwise *class_name*.
+    """
+    if class_name not in sv.all_classes():
+        return class_name
+    designator = sv.get_type_designator_slot(class_name)
+    value = obj.get(designator.name) if designator else None
+    if value is None:
+        return class_name
+    for descendant in sv.class_descendants(class_name):
+        if str(value) in get_accepted_type_designator_values(sv, designator, sv.get_class(descendant)):
+            return descendant
+    return class_name
 
 
 def dynamic_object(obj: dict, sv: SchemaView, target: str):
@@ -33,6 +58,7 @@ def dynamic_object(obj: dict, sv: SchemaView, target: str):
         return obj
     if not isinstance(obj, dict):
         return obj
+    target = designated_class(obj, sv, target)
     attrs = {}
     for k, v in obj.items():
         slot = sv.induced_slot(k, target)

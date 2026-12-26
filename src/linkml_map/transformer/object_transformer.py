@@ -31,7 +31,7 @@ from linkml_map.transformer.content_id import ContentIdSynthesizer, mints_ids, m
 from linkml_map.transformer.errors import TransformationError
 from linkml_map.transformer.pivot import perform_melt, perform_pivot_operation
 from linkml_map.transformer.transformer import OBJECT_TYPE, Transformer
-from linkml_map.utils.dynamic_object import DynObj, dynamic_object
+from linkml_map.utils.dynamic_object import DynObj, designated_class, dynamic_object
 from linkml_map.utils.eval_utils import _uuid5, eval_expr_with_mapping
 from linkml_map.utils.fk_utils import FKResolution, resolve_fk_path
 from linkml_map.utils.join_utils import join_keys
@@ -378,6 +378,29 @@ class ObjectTransformer(Transformer):
                     raise ValueError(msg)
         return source_type
 
+    def _designated_source_type(self, source_obj: DICT_OBJ, source_type: str) -> str:
+        """Return the class to derive *source_obj* from, given the class expected at its place.
+
+        If the object's type designator names a subclass, that is the subclass, or its closest
+        ancestor that has a class derivation.
+        """
+        sv = self.source_schemaview
+        designated = designated_class(source_obj, sv, source_type)
+        if designated == source_type:
+            return source_type
+        derived = {cd.populated_from or cd.name for cd in self.derived_specification.class_derivations}
+        for ancestor in sv.class_ancestors(designated):
+            if ancestor in derived or ancestor == source_type:
+                return ancestor
+        return source_type
+
+    def _is_target_subclass(self, class_name: str, target_type: str) -> bool:
+        """Return whether *class_name* is a strict descendant of *target_type* in the target schema."""
+        sv = self.target_schemaview
+        if sv is None or class_name == target_type or class_name not in sv.all_classes():
+            return False
+        return target_type in sv.class_ancestors(class_name)
+
     def map_object(
         self,
         source_obj: OBJECT_TYPE,
@@ -430,7 +453,11 @@ class ObjectTransformer(Transformer):
             if source_type in sv.all_classes() and sv.get_identifier_slot(source_type) is None:
                 logger.warning(f"Expected an object for {source_type}, which has no identifier, got: {source_obj!r}")
             return source_obj
+        if class_derivation is None:
+            source_type = self._designated_source_type(source_obj, source_type)
         class_deriv = class_derivation or self._get_class_derivation(source_type)
+        if target_type and self._is_target_subclass(class_deriv.name, target_type):
+            target_type = class_deriv.name
 
         context = DerivationContext(
             source_obj=source_obj,
