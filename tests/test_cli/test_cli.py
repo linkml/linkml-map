@@ -255,9 +255,9 @@ def test_map_data_without_unrestricted_eval_fails(runner: CliRunner) -> None:
     See https://github.com/linkml/linkml-map/issues/270.
     """
     result = runner.invoke(main, _map_data_cmd())
-    assert result.exit_code != 0
-    assert isinstance(result.exception, TransformationError)
-    assert "driving_since" in str(result.exception)
+    assert result.exit_code == 2
+    assert isinstance(result.exception.__cause__, TransformationError)
+    assert "driving_since" in result.stderr
 
 
 def _write_typo_spec_fixture(tmp_path: Path) -> tuple[Path, Path, Path]:

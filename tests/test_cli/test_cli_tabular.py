@@ -763,7 +763,7 @@ class TestContinueOnError:
                 str(data_dir),
             ],
         )
-        assert result.exit_code != 0
+        assert result.exit_code == 2
 
     def test_continue_on_error_reports_and_exits_1(
         self,
@@ -895,8 +895,8 @@ class TestContinueOnError:
         # The row error was printed as it occurred, so it survives the crash...
         assert "slot_derivation=ratio" in result.stderr
         # ...and the hard crash still surfaces rather than being masked.
-        assert result.exit_code != 0
-        assert isinstance(result.exception, OSError)
+        assert result.exit_code == 2
+        assert isinstance(result.exception.__cause__, OSError)
 
 
 @pytest.fixture
@@ -936,5 +936,49 @@ def test_no_data_for_any_class_derivation_fails(
     result = runner.invoke(
         main, ["map-data", "-T", str(sample_transform), "-s", str(sample_schema), "-f", "jsonl", str(people_tsv)]
     )
-    assert result.exit_code != 0
-    assert "expected one of ['Person'], found ['people']" in str(result.exception)
+    assert result.exit_code == 2
+    assert "expected one of ['Person'], found ['people']" in result.stderr
+
+
+def test_error_that_stops_the_run_exits_2_with_continue_on_error(
+    runner: CliRunner, people_tsv: Path, sample_schema: Path, sample_transform: Path
+) -> None:
+    """``--continue-on-error`` tolerates failed rows, so a run that never finished must not exit with their code."""
+    result = runner.invoke(
+        main,
+        [
+            "map-data",
+            "-T",
+            str(sample_transform),
+            "-s",
+            str(sample_schema),
+            "-f",
+            "jsonl",
+            "--continue-on-error",
+            str(people_tsv),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "Traceback" in result.stderr
+
+
+def test_reported_error_exits_2(
+    runner: CliRunner, people_tsv: Path, sample_schema: Path, sample_transform: Path
+) -> None:
+    """An error ``map-data`` reports itself stops the run too, so it gets the same code as a crash."""
+    result = runner.invoke(
+        main,
+        [
+            "map-data",
+            "-T",
+            str(sample_transform),
+            "-s",
+            str(sample_schema),
+            "--entity",
+            "NoSuchClass",
+            str(people_tsv),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "did not match any class_derivation" in result.stderr
+    assert "Traceback" not in result.stderr

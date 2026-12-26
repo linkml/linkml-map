@@ -36,12 +36,22 @@ Options that change what a run does:
   matches no permissible value (or more than one), into an error instead of a warning.
   Recommended for real data.
 - `--continue-on-error` reports every failing row at the end instead of stopping at the
-  first, and exits non-zero if any failed.
+  first, and exits with 1 if any failed (see [Exit codes](#exit-codes)).
 - `--unrestricted-eval` allows full Python in expressions. Leave it off unless a spec needs it.
 - `-F FILE` adds the `@safe_function` functions in a Python file to the expression namespace.
 
 Before mapping, `map-data` runs the `validate-spec` checks and prints any problems as
 warnings; they don't stop the run.
+
+### Exit codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | The run finished and every row was mapped. |
+| `1` | The run finished, but some rows failed and are missing from the output. Only with `--continue-on-error`. |
+| `2` | The run did not finish, for example because of a wrong option, a broken spec or a crash. Don't use its output. |
+
+A script that accepts partial output can go on after `0` or `1` and must stop on anything else.
 
 ### Tabular Data Support (TSV/CSV)
 
