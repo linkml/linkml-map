@@ -253,6 +253,17 @@ def test_yaml_stream_writer_basic_output():
     assert "name: Alice" in result
 
 
+@pytest.mark.parametrize("key_name", [None, "items"])
+def test_yaml_stream_writer_keeps_key_order(key_name: str | None) -> None:
+    """Keys come out in the order the slots were derived, as in the other formats (#354)."""
+    text = "".join(
+        YAMLStreamWriter(key_name=key_name).process(iter([[{"id": "p1", "zip": 1, "city": {"b": 1, "a": 2}}]]))
+    )
+    assert [text.index(key) for key in ("id:", "zip:", "city:", "b:", "a:")] == sorted(
+        text.index(key) for key in ("id:", "zip:", "city:", "b:", "a:")
+    )
+
+
 @pytest.mark.parametrize(
     "chunks", [[SAMPLE_DATA], [[], SAMPLE_DATA[:1], SAMPLE_DATA[1:]]], ids=["one-chunk", "chunked"]
 )

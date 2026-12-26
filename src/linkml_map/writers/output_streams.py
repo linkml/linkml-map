@@ -214,7 +214,7 @@ class YAMLStreamWriter(StreamWriter):
             return
 
         if self.key_name:
-            yaml_str = dump_yaml({self.key_name: _strip_nulls(chunk)})
+            yaml_str = dump_yaml({self.key_name: _strip_nulls(chunk)}, sort_keys=False)
             if self._first_chunk:
                 yield yaml_str
                 self._first_chunk = False
@@ -225,7 +225,7 @@ class YAMLStreamWriter(StreamWriter):
             for obj in chunk:
                 if not self._first_chunk:
                     yield "---\n"
-                yield dump_yaml(_strip_nulls(obj))
+                yield dump_yaml(_strip_nulls(obj), sort_keys=False)
                 self._first_chunk = False
 
     def finalize(self) -> Iterator[str]:
