@@ -2,6 +2,7 @@
 
 import logging
 import sys
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,33 @@ entity_option = click.option(
 
 logger = logging.getLogger(__name__)
 
+#: ``map-data`` finished and wrote its output, but skipped rows that failed (``--continue-on-error``).
+EXIT_ROW_ERRORS = 1
+#: ``map-data`` did not finish, so its output must not be used. Click uses the same code for usage errors.
+EXIT_FATAL = 2
+
+
+class _MapDataCommand(click.Command):
+    """Command that exits with ``EXIT_FATAL`` for any error that stops the run.
+
+    Click exits with 1 for a ``ClickException``, and so does Python for an uncaught
+    exception. That is also the code for a run that finished with row errors, so a
+    caller could not tell the two apart.
+    """
+
+    def invoke(self, ctx: click.Context) -> Any:
+        """Run the command, and give errors that stop it their own exit code."""
+        try:
+            return super().invoke(ctx)
+        except click.ClickException as err:
+            err.exit_code = EXIT_FATAL
+            raise
+        except (click.exceptions.Exit, click.Abort):
+            raise
+        except Exception as err:
+            traceback.print_exc()
+            raise SystemExit(EXIT_FATAL) from err
+
 
 @click.group()
 @click.option("-v", "--verbose", count=True, help="Increase log verbosity; repeat for debug.")
@@ -69,7 +97,7 @@ def main(verbose: int, quiet: bool) -> None:
     logger.info(f"Logger {logger.name} set to level {logger.level}")
 
 
-@main.command()
+@main.command(cls=_MapDataCommand)
 @output_option
 @transformer_specification_option
 @schema_option
@@ -122,7 +150,11 @@ def main(verbose: int, quiet: bool) -> None:
     "--continue-on-error",
     is_flag=True,
     default=False,
-    help="Continue processing when a row fails to transform. Report errors at end.",
+    help=(
+        "Continue processing when a row fails to transform. Report errors at end. "
+        f"Exits with {EXIT_ROW_ERRORS} if rows failed but the run finished, "
+        f"and with {EXIT_FATAL} if the run did not finish."
+    ),
 )
 @click.option(
     "--emit-spec",
@@ -405,7 +437,7 @@ def _map_data_single(
             raise
         click.echo("\n1 transformation error:", err=True)
         click.echo(f"  - {err}", err=True)
-        raise SystemExit(1) from err
+        raise SystemExit(EXIT_ROW_ERRORS) from err
     if tr_obj is None:
         click.echo("The input object fails filter_rows or required_slots; nothing to write.", err=True)
     elif output_format in COLUMNAR_FORMATS:
@@ -414,7 +446,7 @@ def _map_data_single(
         dump_output(tr_obj, output_format, output)
     if identifier_errors:
         click.echo(f"\n{identifier_errors} transformation error(s)", err=True)
-        raise SystemExit(1)
+        raise SystemExit(EXIT_ROW_ERRORS)
 
 
 #: Formats whose artifact is a binary file built by DuckDB, so they cannot go to stdout
@@ -559,7 +591,7 @@ def _map_data_streaming(
     # have propagated before reaching here. Reached only on clean completion.
     if error_count:
         click.echo(f"\n{error_count} transformation error(s)", err=True)
-        raise SystemExit(1)
+        raise SystemExit(EXIT_ROW_ERRORS)
 
 
 @main.command()
