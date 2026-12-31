@@ -1243,11 +1243,18 @@ class ObjectTransformer(Transformer):
         if source_class_slot.multivalued:
             # A None element stays; one whose class derivation's filter_rows rejects it is dropped.
             if isinstance(v, dict):
-                return {
-                    k1: m
-                    for k1, v1 in v.items()
-                    if (m := self.map_object(v1, source_class_slot_range, target_range)) is not None or v1 is None
-                }
+                key_slot = (
+                    sv.get_identifier_slot(source_class_slot_range, use_key=True)
+                    if source_class_slot_range in sv.all_classes()
+                    else None
+                )
+                mapped = {}
+                for k1, v1 in v.items():
+                    entry = self._compact_dict_entry(v1, k1, sv, source_class_slot_range, key_slot)
+                    m = self.map_object(entry, source_class_slot_range, target_range)
+                    if m is not None or v1 is None:
+                        mapped[k1] = m
+                return mapped
             return [
                 m
                 for v1 in (v if isinstance(v, list) else [v])
@@ -1256,12 +1263,49 @@ class ObjectTransformer(Transformer):
         else:
             return self.map_object(v, source_class_slot_range, target_range)
 
+    @staticmethod
+    def _compact_dict_entry(v: Any, key: Any, sv: SchemaView, rng: str, key_slot: SlotDefinition | None) -> Any:
+        """Expand a compact-dict entry so the key slot and SimpleDict scalar are mapped.
+
+        In a compact dict collection, the key is the range class's key slot value.
+        When the range class has exactly one non-key slot, the entry may be given
+        as that slot's scalar value.
+        """
+        if key_slot is None or rng not in sv.all_classes():
+            return v
+        if isinstance(v, dict):
+            return v if key_slot.name in v else {key_slot.name: key, **v}
+        if v is None or isinstance(v, list):
+            return v
+        non_key = [s for s in sv.class_induced_slots(rng) if s.name != key_slot.name]
+        if len(non_key) == 1 and not non_key[0].multivalued:
+            return {key_slot.name: key, non_key[0].name: v}
+        return v
+
+    def _keeps_dict_collection(
+        self, v: Any, slot_derivation: SlotDerivation, class_derivation: ClassDerivation
+    ) -> bool:
+        """Return whether *v* is already a compact-dict collection in the target form."""
+        if not isinstance(v, dict):
+            return False
+        cast_as = slot_derivation.cast_collection_as
+        if cast_as == CollectionType.MultiValuedDict:
+            return True
+        if cast_as is not None:
+            return False
+        sv = self.target_schemaview
+        if sv is None:
+            return False
+        slot = sv.induced_slot(slot_derivation.name, class_derivation.name)
+        return bool(slot.multivalued and not slot.inlined_as_list and sv.get_identifier_slot(slot.range, use_key=True))
+
     def _coerce_cardinality(self, v: Any, slot_derivation: SlotDerivation, class_derivation: ClassDerivation) -> Any:
         """Coerce between single-valued and multi-valued based on target schema and spec."""
         if (
             self._is_coerce_to_multivalued(slot_derivation, class_derivation)
             and v is not None
             and not isinstance(v, list)
+            and not self._keeps_dict_collection(v, slot_derivation, class_derivation)
         ):
             return self._singlevalued_to_multivalued(v, slot_derivation)
         elif self._is_coerce_to_singlevalued(slot_derivation, class_derivation) and isinstance(v, list):
